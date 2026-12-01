@@ -699,9 +699,13 @@ void main() {
         ),
       ),
     );
-    await pumpUntil(tester, find.text('invalid payload'));
+    await pumpUntil(tester, find.textContaining('invalid payload'));
 
-    expect(find.text('invalid payload'), findsOneWidget);
+    expect(find.textContaining('invalid payload'), findsOneWidget);
+    expect(
+      find.text(currentAppLocalizations.copyDiagnosticLogs),
+      findsOneWidget,
+    );
     await tester.tap(find.text(currentAppLocalizations.confirm));
     await pumpTransitions(tester);
     expect(find.byType(EditorPage), findsOneWidget);
@@ -752,9 +756,10 @@ void main() {
     final l10n = currentAppLocalizations;
     await openMenuWithEdit(tester, 'invalid-utf8');
     await tester.tap(find.text(l10n.edit));
-    await pumpUntil(tester, find.text(l10n.nonTextProviderFile));
+    await pumpUntil(tester, find.textContaining(l10n.nonTextProviderFile));
 
     expect(find.byType(EditorPage), findsNothing);
+    expect(find.text(l10n.copyDiagnosticLogs), findsOneWidget);
     expect(find.textContaining('FileSystemException'), findsNothing);
 
     await tester.tap(find.text(l10n.confirm));

@@ -51,7 +51,7 @@ void main() {
       bundle = await makeApp(p.join(temp.path, 'FlClash RS.app'), 'old');
       directory = p.join(temp.path, 'update');
       await Directory(directory).create();
-      dmg = p.join(directory, 'FlClash-1.0.0-macos-arm64.dmg');
+      dmg = p.join(directory, 'KitsuraConnect-1.0.0-macos-arm64.dmg');
       await File(dmg).writeAsString('dmg');
       calls = [];
       bundleIds = {bundle: 'com.follow.clash.rs'};

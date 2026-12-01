@@ -144,6 +144,12 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
     }
 
+    internal fun notifyLog(message: String) {
+        scope.launch(Dispatchers.Main) {
+            channel.invokeMethod("log", message)
+        }
+    }
+
     private fun sendEvent(value: ByteArray) {
         val message = StandardMethodCodec.INSTANCE.encodeMethodCall(MethodCall("event", value))
         scope.launch(Dispatchers.Main) {

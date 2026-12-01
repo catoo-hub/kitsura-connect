@@ -4036,4 +4036,58 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
+
+  @override
+  String get connectAction => '连接';
+
+  @override
+  String get connectDisconnect => '断开';
+
+  @override
+  String get connectOptimalLocation => '最佳位置';
+
+  @override
+  String get connectServer => 'VPN 服务器';
+
+  @override
+  String get connectImportSubscription => '导入订阅';
+
+  @override
+  String get connectImportHint => '添加 Kitsura 订阅以连接。';
+
+  @override
+  String connectExitCountry(Object country) {
+    return '出口国家：$country';
+  }
+
+  @override
+  String get copyDiagnosticLogs => '复制日志';
+
+  @override
+  String get diagnosticNextStep => '请重试。如果仍然失败，请复制日志并发送给支持团队。';
+
+  @override
+  String get tlsFragmentDescription =>
+      '对新 TCP 连接的 TLS ClientHello 进行分段。可能有助于绕过 SNI 过滤，但会增加少量连接开销。默认关闭，不影响 UDP。';
+
+  @override
+  String get tlsFragment => 'TLS Fragment';
+
+  @override
+  String get fakeipDisableMapping => '在 Fake-IP 模式下禁用 DNS 映射';
+
+  @override
+  String get hwidUnavailable => '无法获取设备 ID。请重启应用或联系支持。';
+
+  @override
+  String get hwidDeviceLimitReached => '已达到订阅的设备数量上限。请在个人中心删除不再使用的设备，或联系支持。';
+
+  @override
+  String get hwidNotAccepted => '订阅服务器未接受设备的 HWID。请检查订阅链接或联系支持。';
+
+  @override
+  String get subscriptionRedirectError => '无法安全地跟随订阅重定向。请使用最终的 HTTPS 订阅链接。';
+
+  @override
+  String get subscriptionRequiresHttps => '请使用 HTTPS 订阅链接以保护设备 ID。';
 }

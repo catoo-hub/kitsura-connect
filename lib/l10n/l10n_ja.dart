@@ -4083,4 +4083,63 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
+
+  @override
+  String get connectAction => '接続';
+
+  @override
+  String get connectDisconnect => '切断';
+
+  @override
+  String get connectOptimalLocation => '最適なロケーション';
+
+  @override
+  String get connectServer => 'VPN サーバー';
+
+  @override
+  String get connectImportSubscription => 'サブスクリプションを追加';
+
+  @override
+  String get connectImportHint => 'Kitsura のサブスクリプションを追加して接続してください。';
+
+  @override
+  String connectExitCountry(Object country) {
+    return '出口の国：$country';
+  }
+
+  @override
+  String get copyDiagnosticLogs => 'ログをコピー';
+
+  @override
+  String get diagnosticNextStep => '再試行してください。解決しない場合はログをコピーし、サポートへ送信してください。';
+
+  @override
+  String get tlsFragmentDescription =>
+      '新しい TCP 接続の TLS ClientHello を分割します。SNI フィルタリングに有効な場合がありますが、接続に少し時間がかかります。既定では無効で、UDP には影響しません。';
+
+  @override
+  String get tlsFragment => 'TLS Fragment';
+
+  @override
+  String get fakeipDisableMapping => 'Fake-IP モードで DNS マッピングを無効化';
+
+  @override
+  String get hwidUnavailable =>
+      'デバイス ID を取得できませんでした。アプリを再起動するか、サポートにお問い合わせください。';
+
+  @override
+  String get hwidDeviceLimitReached =>
+      'サブスクリプションのデバイス数の上限に達しました。マイページから使用していないデバイスを削除するか、サポートにお問い合わせください。';
+
+  @override
+  String get hwidNotAccepted =>
+      'サブスクリプションサーバーがデバイスの HWID を受け付けませんでした。サブスクリプションリンクを確認するか、サポートにお問い合わせください。';
+
+  @override
+  String get subscriptionRedirectError =>
+      'サブスクリプションのリダイレクト先に安全にアクセスできませんでした。転送先の最終的な HTTPS サブスクリプションリンクを使用してください。';
+
+  @override
+  String get subscriptionRequiresHttps =>
+      'デバイス ID を保護するため、HTTPS のサブスクリプションリンクを使用してください。';
 }

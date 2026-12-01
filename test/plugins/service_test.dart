@@ -7,7 +7,10 @@ import 'package:fl_clash/core/spill.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/plugins/service.dart';
+import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/state.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
 
@@ -107,6 +110,42 @@ void main() {
   test('is a singleton so the platform handler is installed once', () {
     expect(Service(), same(Service()));
   });
+
+  test(
+    'native service failures retain their cause in application logs',
+    () async {
+      Service();
+      final container = ProviderContainer();
+      final previousAttached = globalState.isAttach;
+      final previousContainer = previousAttached ? globalState.container : null;
+      globalState.container = container;
+      globalState.isAttach = true;
+      addTearDown(() {
+        globalState.isAttach = previousAttached;
+        if (previousContainer != null) {
+          globalState.container = previousContainer;
+        }
+        container.dispose();
+      });
+      await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+            channelName,
+            codec.encodeMethodCall(
+              const MethodCall(
+                'log',
+                'Unable to start background service: SecurityException: VPN permission revoked',
+              ),
+            ),
+            null,
+          );
+      final log = container.read(logsProvider).list.single;
+      expect(log.logLevel, LogLevel.error);
+      expect(
+        log.payload,
+        contains('SecurityException: VPN permission revoked'),
+      );
+    },
+  );
 
   group('lifecycle commands', () {
     test('start and stop report the platform result', () async {

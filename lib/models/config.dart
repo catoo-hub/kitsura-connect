@@ -293,6 +293,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(true) bool showTrayTitle,
     @Default(true) bool monochromeTrayIcon,
     @Default(true) bool checkCertificate,
+    @Default(false) bool tlsFragment,
     @Default(defaultUserAgents)
     @JsonKey(readValue: _readUserAgents)
     List<String> userAgents,
@@ -360,9 +361,7 @@ abstract class WindowProps with _$WindowProps {
       json == null ? const WindowProps() : _$WindowPropsFromJson(json);
 }
 
-/// Four dashboard columns at full density beside the expanded sidebar, with
-/// room for the Windows and Linux title bar.
-const defaultWindowSize = Size(1280, 880);
+const defaultWindowSize = Size(520, 720);
 
 extension WindowPropsExt on WindowProps {
   Size? get savedSize {

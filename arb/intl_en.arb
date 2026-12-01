@@ -1421,5 +1421,22 @@
       }
     }
   },
-  "httpConditionTip": "Conditions on one field match any of them, on different fields all."
+  "httpConditionTip": "Conditions on one field match any of them, on different fields all.",
+  "connectAction": "Connect",
+  "connectDisconnect": "Disconnect",
+  "connectOptimalLocation": "Optimal location",
+  "connectServer": "VPN server",
+  "connectImportSubscription": "Import subscription",
+  "connectImportHint": "Add your Kitsura subscription to get connected.",
+  "connectExitCountry": "Exit country: {country}",
+  "copyDiagnosticLogs": "Copy logs",
+  "diagnosticNextStep": "Try again. If it still fails, copy the logs and send them to support.",
+  "tlsFragmentDescription": "Splits TLS ClientHello on new TCP connections. May help with SNI filtering, with a small connection overhead. Off by default; UDP is unaffected.",
+  "tlsFragment": "TLS Fragment",
+  "fakeipDisableMapping": "Disable DNS mapping in Fake-IP mode",
+  "hwidUnavailable": "Could not get the device ID. Restart the app or contact support.",
+  "hwidDeviceLimitReached": "The subscription device limit has been reached. Remove an unused device in your account or contact support.",
+  "hwidNotAccepted": "The subscription server did not accept the device HWID. Check the subscription link or contact support.",
+  "subscriptionRedirectError": "Could not safely follow the subscription redirect. Use the final HTTPS subscription link.",
+  "subscriptionRequiresHttps": "Use an HTTPS subscription link to protect your device ID."
 }

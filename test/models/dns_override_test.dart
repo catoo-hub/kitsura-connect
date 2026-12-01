@@ -59,6 +59,7 @@ void main() {
     expect(defaultDns.enhancedMode, DnsMode.redirHost);
     expect(valueOf('FakeIPFilterMode'), 'C.FilterBlackList');
     expect(defaultDns.fakeIpFilterMode, FakeIpFilterMode.blacklist);
+    expect(defaultDns.fakeIpDisableMapping, isFalse);
     expect(stringOf('FakeIPRange'), defaultDns.fakeIpRange);
     expect(stringOf('GeoIPCode'), isNotEmpty);
     expect(stringsOf('FakeIPFilter'), defaultDns.fakeIpFilter);

@@ -1,8 +1,13 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/diagnostics.dart';
+import 'package:fl_clash/core/method.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -86,6 +91,33 @@ class Dialogs {
     );
   }
 
+  Future<void> showError({required Object error, String? title}) {
+    if (rootNavigatorKey.currentContext == null) {
+      return Future.value();
+    }
+    final appLocalizations = currentAppLocalizations;
+    final message = redactDiagnostics(
+      userFacingErrorMessage(error, appLocalizations),
+    );
+    final cause = redactDiagnostics(switch (error) {
+      DioException(error: final cause?) => cause.toString(),
+      CoreMethodException(:final message) => message,
+      _ => '',
+    });
+    return _showMessage(
+      message: TextSpan(
+        text: [
+          message,
+          if (cause.isNotEmpty && cause != message) cause,
+          appLocalizations.diagnosticNextStep,
+        ].join('\n\n'),
+      ),
+      title: title ?? appLocalizations.errorDetails,
+      cancelable: false,
+      diagnostics: () => collectDiagnostics(error.toString()),
+    );
+  }
+
   Future<bool?> _showMessage({
     required InlineSpan message,
     required bool cancelable,
@@ -95,6 +127,7 @@ class Dialogs {
     String? cancelText,
     bool? dismissible,
     bool destructive = false,
+    String Function()? diagnostics,
   }) async {
     return showCommonDialog<bool>(
       context: context,
@@ -106,6 +139,11 @@ class Dialogs {
             title: title ?? appLocalizations.tip,
             destructive: destructive,
             actions: [
+              if (diagnostics != null)
+                TextButton(
+                  onPressed: () => copy(diagnostics()),
+                  child: Text(appLocalizations.copyDiagnosticLogs),
+                ),
               if (cancelable)
                 TextButton(
                   onPressed: () {
@@ -235,7 +273,15 @@ class Dialogs {
     if (context == null) {
       return;
     }
-    BannerHost.maybeOf(context)?.show(text, level: level, onTap: onTap);
+    BannerHost.maybeOf(context)?.show(
+      text,
+      level: level,
+      onTap:
+          onTap ??
+          (level == BannerLevel.error
+              ? () => unawaited(showError(error: MessageException(text)))
+              : null),
+    );
   }
 
   Future<void> copy(String text) async {
@@ -302,6 +348,15 @@ class _FailureDetailsSheet extends StatelessWidget {
     final groups = labelsByMessage.entries.toList();
     return Scaffold(
       title: context.appLocalizations.errorDetails,
+      primaryAction: IconButtonData(
+        glyph: AppGlyphs.copy,
+        tooltip: context.appLocalizations.copyDiagnosticLogs,
+        onPressed: () => dialogs.copy(
+          collectDiagnostics(
+            failures.map((failure) => failure.message).join('\n'),
+          ),
+        ),
+      ),
       body: SelectionArea(
         child: PrismListView(
           padding: context.listInsets.page().copyWith(

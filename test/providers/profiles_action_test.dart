@@ -95,6 +95,12 @@ void main() {
       expect(await savedProxies(profile), [
         {'name': 'HK', 'type': 'vless', 'server': 'hk.example.com'},
       ]);
+      final config = loadYaml(await (await profile.file).readAsString()) as Map;
+      final groups = config['proxy-groups'] as List;
+      expect(groups[0]['proxies'], ['🧠Smart', 'HK']);
+      expect(groups[1]['type'], 'url-test');
+      expect(groups[1]['proxies'], ['HK']);
+      expect(config['rules'], ['MATCH,Kitsura']);
       verify(() => core.validateConfig(any())).called(1);
     });
 
@@ -140,9 +146,15 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
 
-      expect(find.text(currentAppLocalizations.shareLinksInvalid), findsOne);
+      expect(
+        find.textContaining(currentAppLocalizations.shareLinksInvalid),
+        findsOne,
+      );
+      expect(find.text(currentAppLocalizations.copyDiagnosticLogs), findsOne);
       expect(container.read(profilesProvider), isEmpty);
       verifyNever(() => core.validateConfig(any()));
+      await tester.tap(find.text(currentAppLocalizations.confirm));
+      await tester.pumpAndSettle();
     });
   });
 
@@ -182,6 +194,17 @@ void main() {
         [for (final proxy in await savedProxies(profile)) proxy['name']],
         ['HK', 'HK-01', 'ss.example.com'],
       );
+      final config = loadYaml(await (await profile.file).readAsString()) as Map;
+      final groups = config['proxy-groups'] as List;
+      expect(groups[0]['proxies'], [
+        '🧠Smart',
+        'HK',
+        'HK-01',
+        'ss.example.com',
+      ]);
+      expect(groups[1]['proxies'], ['HK', 'HK-01', 'ss.example.com']);
+      expect(groups[1]['lazy'], isFalse);
+      expect(config['rules'], ['MATCH,Kitsura']);
       verify(() => core.decodeShareLinks(links)).called(1);
     });
 

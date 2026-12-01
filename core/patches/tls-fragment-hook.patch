@@ -1,0 +1,20 @@
+diff --git a/component/dialer/dialer.go b/component/dialer/dialer.go
+index 24ab67f..04c9648 100644
+--- a/component/dialer/dialer.go
++++ b/component/dialer/dialer.go
+@@ -37,7 +37,14 @@ func GetTcpConcurrent() bool {
+ 	return tcpConcurrent.Load()
+ }
+ 
+-func DialContext(ctx context.Context, network, address string, options ...Option) (net.Conn, error) {
++var DefaultConnHook func(net.Conn, string) net.Conn
++
++func DialContext(ctx context.Context, network, address string, options ...Option) (conn net.Conn, err error) {
++	defer func() {
++		if err == nil && DefaultConnHook != nil {
++			conn = DefaultConnHook(conn, network)
++		}
++	}()
+ 	opt := applyOptions(options...)
+ 
+ 	if opt.network == 4 || opt.network == 6 {

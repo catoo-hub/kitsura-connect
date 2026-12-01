@@ -98,7 +98,10 @@ internal object AndroidServiceStateHost : ServiceStateHost {
         }
     }
 
-    override fun log(message: String) = GlobalState.log(message)
+    override fun log(message: String) {
+        GlobalState.log(message)
+        flutterEngine?.plugin<ServicePlugin>()?.notifyLog(message)
+    }
 
     override fun showToast(message: String) = GlobalState.application.showToast(message)
 

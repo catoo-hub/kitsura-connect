@@ -9,24 +9,19 @@ class CommonAction extends _$CommonAction {
   @override
   void build() {}
 
-  void toggleRunning() {
+  Future<void> toggleRunning() async {
     final running = !ref.read(isStartProvider);
     if (running && ref.read(coreStatusProvider) == CoreStatus.disconnected) {
       ref.read(setupActionProvider.notifier).resumeOnRestart();
-      unawaited(
-        globalState.safeRun(ref.read(coreActionProvider.notifier).restartCore),
+      await globalState.safeRun(
+        ref.read(coreActionProvider.notifier).restartCore,
       );
       return;
     }
-    unawaited(
-      globalState.safeRun(
-        () => ref
-            .read(setupActionProvider.notifier)
-            .setRunning(
-              running,
-              initialize: running && !ref.read(initProvider),
-            ),
-      ),
+    await globalState.safeRun(
+      () => ref
+          .read(setupActionProvider.notifier)
+          .setRunning(running, initialize: running && !ref.read(initProvider)),
     );
   }
 
@@ -91,6 +86,7 @@ class CommonAction extends _$CommonAction {
   }
 
   Future<bool> autoCheckUpdate() async {
+    if (!appUpdatesEnabled) return false;
     final setting = ref.read(appSettingProvider);
     if (!setting.autoCheckUpdate) return false;
     final Map<String, dynamic>? res;
@@ -155,6 +151,7 @@ class CommonAction extends _$CommonAction {
     Map<String, dynamic>? data,
     bool isUser = false,
   }) async {
+    if (!appUpdatesEnabled) return;
     if (data != null) {
       final context = globalState.navigatorKey.currentContext!;
       final tag = data['tag_name'] as String;
@@ -194,6 +191,7 @@ class CommonAction extends _$CommonAction {
 
   /// Downloads the latest release for this build even when it is not newer.
   Future<void> testUpdateDownload() async {
+    if (!appUpdatesEnabled) return;
     final asset = selfUpdateAsset;
     if (asset == null || ref.read(updateDownloadStateProvider) != null) {
       return;

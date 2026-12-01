@@ -1,4 +1,7 @@
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/common/app_localizations.dart';
+import 'package:fl_clash/common/l10n_labels.dart';
+import 'package:fl_clash/features/connect/connect.dart';
 import 'package:fl_clash/views/navigation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +21,12 @@ void main() {
     );
 
     final items = navigation.getItems(openLogs: true, hasProxies: true);
+
+    expect(items.first.builder(context), isA<ConnectView>());
+    final previousLocale = Locale(currentAppLocalizations.localeName);
+    addTearDown(() => loadAppLocalizations(previousLocale));
+    loadAppLocalizations(const Locale('ru'));
+    expect(items.first.label.label, 'Соединение');
 
     for (final item in items) {
       expect(item.builder(context).key, isNot(isA<GlobalKey>()));

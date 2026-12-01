@@ -205,6 +205,19 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 )
             }
 
+            "getDeviceId" -> {
+                try {
+                    result.success(
+                        Settings.Secure.getString(
+                            GlobalState.application.contentResolver,
+                            Settings.Secure.ANDROID_ID,
+                        )
+                    )
+                } catch (_: Exception) {
+                    result.error("device_identity_unavailable", "Device identity unavailable", null)
+                }
+            }
+
             "moveTaskToBack" -> {
                 activity?.moveTaskToBack(true)
                 result.success(true)

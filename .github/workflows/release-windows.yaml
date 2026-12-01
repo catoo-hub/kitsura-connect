@@ -1,0 +1,172 @@
+name: Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (vX.Y.Z or vX.Y.Z-pre.N)
+        type: string
+        required: true
+      publish:
+        description: Publish a new GitHub Release after the build
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+  GO_VERSION: '1.27.1'
+  RELEASE_TAG: ${{ inputs.tag }}
+
+jobs:
+  build:
+    if: github.repository == 'catoo-hub/kitsura-connect'
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout the release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Validate tag and set build version
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v(\d+\.\d+\.\d+)(?:-pre\.\d+(?:\+\d+)?)?$') {
+            throw 'Expected an existing vX.Y.Z or vX.Y.Z-pre.N[+M] tag'
+          }
+          $version = $Matches[1]
+          $tagCommit = git rev-parse --verify "refs/tags/$($env:RELEASE_TAG)^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw 'Release tag does not exist' }
+          if ($tagCommit -ne (git rev-parse HEAD)) { throw 'Checkout does not match the tag' }
+          $pubspec = Get-Content pubspec.yaml -Raw
+          $committed = [regex]::Match($pubspec, '(?m)^version: \S+\+(\d+)\r?$')
+          if (!$committed.Success) { throw 'pubspec.yaml has no numeric build number' }
+          $build = [Math]::Max([long](Get-Date -AsUTC -Format yyyyMMddHH), [long]$committed.Groups[1].Value + 1)
+          $pubspec = [regex]::Replace($pubspec, '(?m)^version: .*$', "version: $version+$build")
+          Set-Content pubspec.yaml $pubspec -Encoding utf8 -NoNewline
+          $channel = if ($env:RELEASE_TAG.Contains('-')) { 'pre' } else { 'stable' }
+          Add-Content $env:GITHUB_ENV "RELEASE_CHANNEL=$channel"
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: core/go.sum
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: amd64
+
+      - name: Setup Rust
+        run: |
+          rustup toolchain install 1.99.0 --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustup default 1.99.0
+
+      - name: Cache Rust builds
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            services/helper
+            plugins/rust_api/rust
+          cache-directories: .dart_tool/hooks_runner
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Apply Kitsura core patches
+        run: dart tool/apply_core_patches.dart
+
+      - name: Install Inno Setup 6.7.4
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.4.exe'
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe' -OutFile $installer
+          $digest = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($digest -cne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') { throw 'Inno Setup checksum mismatch' }
+          $signature = Get-AuthenticodeSignature -LiteralPath $installer
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=Pyrsys B\.V\.') { throw 'Inno Setup publisher verification failed' }
+          $inno = Join-Path $env:RUNNER_TEMP 'inno-6.7.4'
+          $process = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=`"$inno`"") -PassThru -Wait -WindowStyle Hidden
+          if ($process.ExitCode -ne 0) { throw "Inno Setup installation failed: $($process.ExitCode)" }
+          if (!(Test-Path -LiteralPath (Join-Path $inno 'ISCC.exe'))) { throw 'Inno Setup compiler is missing' }
+          Add-Content $env:GITHUB_ENV "INNO_SETUP_PATH=$inno"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Package Windows x64
+        run: dart tool/package.dart windows --arch amd64 --targets exe,zip --env $env:RELEASE_CHANNEL --tag $env:RELEASE_TAG
+
+      - name: Verify release artifacts
+        run: |
+          $version = $env:RELEASE_TAG.Substring(1).Replace('+', '.')
+          $expected = @("KitsuraConnect-$version-windows-amd64-setup.exe", "KitsuraConnect-$version-windows-amd64-portable.zip")
+          $manifest = Get-Content dist/manifest.json -Raw | ConvertFrom-Json
+          $entries = @($manifest.artifacts)
+          if ($entries.Count -ne 2 -or @($entries.name | Select-Object -Unique).Count -ne 2) { throw 'Expected exactly two Windows artifacts' }
+          $checksumName = "KitsuraConnect-$version-SHA256SUMS"
+          if ($manifest.checksums -cne $checksumName) { throw 'Unexpected checksum filename' }
+          $lines = foreach ($entry in $entries) {
+            if ($entry.name -cnotin $expected -or $entry.os -ne 'windows' -or $entry.arch -ne 'amd64' -or $entry.version -cne $version) { throw 'Unexpected artifact identity' }
+            if ($entry.commit -ne (git rev-parse HEAD) -or $entry.channel -ne $env:RELEASE_CHANNEL) { throw 'Artifact provenance does not match the build' }
+            $file = Get-Item -LiteralPath (Join-Path dist $entry.name)
+            $digest = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($file.Length -ne $entry.size -or $digest -cne $entry.sha256) { throw "Artifact verification failed: $($entry.name)" }
+            "$digest  $($entry.name)"
+          }
+          $actual = Get-Content -LiteralPath (Join-Path dist $checksumName)
+          if ((($actual | Sort-Object) -join "`n") -cne (($lines | Sort-Object) -join "`n")) { throw 'Checksum list does not match the artifacts' }
+          if (@(Get-ChildItem dist -File).Count -ne 4) { throw 'Unexpected files in the release directory' }
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ inputs.tag }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: github.repository == 'catoo-hub/kitsura-connect' && inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-${{ inputs.tag }}
+          path: dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          options=(--latest=true)
+          if [[ "$RELEASE_TAG" == *-* ]]; then
+            options=(--prerelease --latest=false)
+          fi
+          gh release create "$RELEASE_TAG" dist/* --verify-tag --title "Kitsura Connect $RELEASE_TAG" --generate-notes "${options[@]}"

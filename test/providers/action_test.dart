@@ -438,7 +438,7 @@ void main() {
         container.read(coreStatusProvider.notifier).value =
             CoreStatus.disconnected;
 
-        container.read(commonActionProvider.notifier).toggleRunning();
+        await container.read(commonActionProvider.notifier).toggleRunning();
         await pumpEventQueue();
 
         expect(coreAction.lifecycleRestartCount, 1);

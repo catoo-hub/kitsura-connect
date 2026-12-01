@@ -4338,4 +4338,66 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.';
+
+  @override
+  String get connectAction => 'Connecter';
+
+  @override
+  String get connectDisconnect => 'Déconnecter';
+
+  @override
+  String get connectOptimalLocation => 'Emplacement optimal';
+
+  @override
+  String get connectServer => 'Serveur VPN';
+
+  @override
+  String get connectImportSubscription => 'Ajouter un abonnement';
+
+  @override
+  String get connectImportHint =>
+      'Ajoutez votre abonnement Kitsura pour vous connecter.';
+
+  @override
+  String connectExitCountry(Object country) {
+    return 'Pays de sortie : $country';
+  }
+
+  @override
+  String get copyDiagnosticLogs => 'Copier les journaux';
+
+  @override
+  String get diagnosticNextStep =>
+      'Réessayez. Si le problème persiste, copiez les journaux et envoyez-les au support.';
+
+  @override
+  String get tlsFragmentDescription =>
+      'Fragmente le TLS ClientHello des nouvelles connexions TCP. Peut aider contre le filtrage SNI, avec un léger surcoût de connexion. Désactivé par défaut ; sans effet sur UDP.';
+
+  @override
+  String get tlsFragment => 'TLS Fragment';
+
+  @override
+  String get fakeipDisableMapping =>
+      'Désactiver le mappage DNS en mode Fake-IP';
+
+  @override
+  String get hwidUnavailable =>
+      'Impossible d’obtenir l’identifiant de l’appareil. Redémarrez l’application ou contactez l’assistance.';
+
+  @override
+  String get hwidDeviceLimitReached =>
+      'La limite d’appareils de l’abonnement est atteinte. Supprimez un appareil inutilisé dans votre espace client ou contactez l’assistance.';
+
+  @override
+  String get hwidNotAccepted =>
+      'Le serveur d’abonnement n’a pas accepté le HWID de l’appareil. Vérifiez le lien d’abonnement ou contactez l’assistance.';
+
+  @override
+  String get subscriptionRedirectError =>
+      'Impossible de suivre la redirection de l’abonnement en toute sécurité. Utilisez le lien HTTPS final de l’abonnement.';
+
+  @override
+  String get subscriptionRequiresHttps =>
+      'Utilisez un lien d’abonnement HTTPS pour protéger l’identifiant de votre appareil.';
 }

@@ -1235,5 +1235,22 @@
   "selectHttpRequestHint": "Aquí aparecerán su solicitud, su respuesta y sus tiempos",
   "httpConditionShows": "Solicitudes mostradas: {count}",
   "httpConditionValuesIn": "{field} en la lista",
-  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas."
+  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.",
+  "connectAction": "Conectar",
+  "connectDisconnect": "Desconectar",
+  "connectOptimalLocation": "Ubicación óptima",
+  "connectServer": "Servidor VPN",
+  "connectImportSubscription": "Añadir suscripción",
+  "connectImportHint": "Añade tu suscripción de Kitsura para conectarte.",
+  "connectExitCountry": "País de salida: {country}",
+  "copyDiagnosticLogs": "Copiar registros",
+  "diagnosticNextStep": "Vuelve a intentarlo. Si el error persiste, copia los registros y envíalos al soporte.",
+  "tlsFragmentDescription": "Fragmenta el TLS ClientHello de las nuevas conexiones TCP. Puede ayudar con el filtrado SNI y añade una pequeña demora de conexión. Desactivado por defecto; no afecta a UDP.",
+  "tlsFragment": "TLS Fragment",
+  "fakeipDisableMapping": "Desactivar el mapeo DNS en modo Fake-IP",
+  "hwidUnavailable": "No se pudo obtener el ID del dispositivo. Reinicia la aplicación o contacta con soporte.",
+  "hwidDeviceLimitReached": "Se ha alcanzado el límite de dispositivos de la suscripción. Elimina un dispositivo que no uses desde tu cuenta o contacta con soporte.",
+  "hwidNotAccepted": "El servidor de suscripción no aceptó el HWID del dispositivo. Revisa el enlace de suscripción o contacta con soporte.",
+  "subscriptionRedirectError": "No se pudo seguir la redirección de la suscripción de forma segura. Usa el enlace HTTPS final de la suscripción.",
+  "subscriptionRequiresHttps": "Usa un enlace de suscripción HTTPS para proteger el ID de tu dispositivo."
 }

@@ -34,6 +34,17 @@ void main() {
     container.dispose();
   });
 
+  test('TLS Fragment updates Core options without reapplying the profile', () {
+    final before = container.read(setupPatchProvider);
+    expect(container.read(coreOptionsProvider).tlsFragment, isFalse);
+    container
+        .read(appSettingProvider.notifier)
+        .update((state) => state.copyWith(tlsFragment: true));
+    expect(container.read(coreOptionsProvider).tlsFragment, isTrue);
+    expect(container.read(updateParamsProvider).options.tlsFragment, isTrue);
+    expect(container.read(setupPatchProvider), before);
+  });
+
   test('group derivation sanitizes runtime state and respects clash mode', () {
     final groups = [
       const Group(

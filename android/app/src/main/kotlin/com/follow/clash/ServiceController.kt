@@ -88,7 +88,7 @@ object ServiceController {
             }
             binding = nextBinding
             nextBinding.bind().onFailure { error ->
-                GlobalState.log("Unable to bind background service: $error")
+                AndroidServiceStateHost.log("Unable to bind background service: $error")
                 release()
                 return@withLock false
             }
@@ -97,7 +97,7 @@ object ServiceController {
         val currentBinding = binding ?: return@withLock false
         val result = currentBinding.useService { service -> service.start() }
         if (result.isFailure) {
-            GlobalState.log("Unable to start background service: ${result.exceptionOrNull()}")
+            AndroidServiceStateHost.log("Unable to start background service: ${result.exceptionOrNull()}")
             currentBinding.stopIfConnected()
                 .onFailure { error ->
                     GlobalState.log("Unable to clean up failed background service start: $error")

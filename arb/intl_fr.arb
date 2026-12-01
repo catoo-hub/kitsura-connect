@@ -1235,5 +1235,22 @@
   "selectHttpRequestHint": "Sa requête, sa réponse et ses temps s’affichent ici",
   "httpConditionShows": "Requêtes affichées : {count}",
   "httpConditionValuesIn": "{field} dans la liste",
-  "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes."
+  "httpConditionTip": "Les conditions d’un même champ en demandent une seule, celles de champs différents toutes.",
+  "connectAction": "Connecter",
+  "connectDisconnect": "Déconnecter",
+  "connectOptimalLocation": "Emplacement optimal",
+  "connectServer": "Serveur VPN",
+  "connectImportSubscription": "Ajouter un abonnement",
+  "connectImportHint": "Ajoutez votre abonnement Kitsura pour vous connecter.",
+  "connectExitCountry": "Pays de sortie : {country}",
+  "copyDiagnosticLogs": "Copier les journaux",
+  "diagnosticNextStep": "Réessayez. Si le problème persiste, copiez les journaux et envoyez-les au support.",
+  "tlsFragmentDescription": "Fragmente le TLS ClientHello des nouvelles connexions TCP. Peut aider contre le filtrage SNI, avec un léger surcoût de connexion. Désactivé par défaut ; sans effet sur UDP.",
+  "tlsFragment": "TLS Fragment",
+  "fakeipDisableMapping": "Désactiver le mappage DNS en mode Fake-IP",
+  "hwidUnavailable": "Impossible d’obtenir l’identifiant de l’appareil. Redémarrez l’application ou contactez l’assistance.",
+  "hwidDeviceLimitReached": "La limite d’appareils de l’abonnement est atteinte. Supprimez un appareil inutilisé dans votre espace client ou contactez l’assistance.",
+  "hwidNotAccepted": "Le serveur d’abonnement n’a pas accepté le HWID de l’appareil. Vérifiez le lien d’abonnement ou contactez l’assistance.",
+  "subscriptionRedirectError": "Impossible de suivre la redirection de l’abonnement en toute sécurité. Utilisez le lien HTTPS final de l’abonnement.",
+  "subscriptionRequiresHttps": "Utilisez un lien d’abonnement HTTPS pour protéger l’identifiant de votre appareil."
 }

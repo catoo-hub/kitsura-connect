@@ -1235,5 +1235,22 @@
   "selectHttpRequestHint": "Здесь появятся запрос, ответ и время",
   "httpConditionShows": "Останется запросов: {count}",
   "httpConditionValuesIn": "{field} в списке",
-  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и»."
+  "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и».",
+  "connectAction": "Подключить",
+  "connectDisconnect": "Отключить",
+  "connectOptimalLocation": "Оптимальная локация",
+  "connectServer": "VPN-сервер",
+  "connectImportSubscription": "Добавить подписку",
+  "connectImportHint": "Добавьте подписку Kitsura, чтобы подключиться.",
+  "connectExitCountry": "Страна выхода: {country}",
+  "copyDiagnosticLogs": "Скопировать логи",
+  "diagnosticNextStep": "Повторите попытку. Если ошибка повторится, скопируйте логи и отправьте их в поддержку.",
+  "tlsFragmentDescription": "Разбивает TLS ClientHello для новых TCP-соединений. Может помочь при блокировке по SNI, немного увеличивая время подключения. По умолчанию выключено; не влияет на UDP.",
+  "tlsFragment": "TLS Fragment",
+  "fakeipDisableMapping": "Отключить DNS-маппинг в режиме Fake-IP",
+  "hwidUnavailable": "Не удалось получить ID устройства. Перезапустите приложение или обратитесь в поддержку.",
+  "hwidDeviceLimitReached": "Достигнут лимит устройств для подписки. Удалите неиспользуемое устройство в личном кабинете или обратитесь в поддержку.",
+  "hwidNotAccepted": "Сервер подписки не принял HWID устройства. Проверьте ссылку подписки или обратитесь в поддержку.",
+  "subscriptionRedirectError": "Не удалось безопасно перейти по перенаправлению подписки. Используйте конечную HTTPS-ссылку подписки.",
+  "subscriptionRequiresHttps": "Для защиты ID устройства используйте HTTPS-ссылку подписки."
 }

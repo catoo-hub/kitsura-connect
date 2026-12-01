@@ -10,6 +10,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
+import 'package:yaml/yaml.dart';
 
 class MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
 
@@ -164,6 +165,58 @@ void main() {
         verifyNever(() => mock.decryptConfig(any(), any()));
         expect(File(path).readAsStringSync(), 'proxies: []');
       });
+
+      test('share links default to Smart and keep manual selection', () async {
+        File(path).writeAsStringSync('vless://fixture');
+        var validations = 0;
+        when(
+          () => mock.validateConfig(path),
+        ).thenAnswer((_) async => validations++ == 0 ? 'not YAML' : null);
+        when(() => mock.convertProxies(path)).thenAnswer(
+          (_) async => [
+            {'name': 'Germany', 'type': 'vless'},
+            {'name': 'France', 'type': 'vless'},
+          ],
+        );
+
+        expect(await controller.validateProfile(path), isNull);
+        final config = loadYaml(File(path).readAsStringSync()) as YamlMap;
+        final groups = config['proxy-groups'] as YamlList;
+        expect(groups[0]['type'], 'select');
+        expect(groups[0]['proxies'], ['🧠Smart', 'Germany', 'France']);
+        expect(groups[1]['name'], '🧠Smart');
+        expect(groups[1]['type'], 'url-test');
+        expect(groups[1]['proxies'], ['Germany', 'France']);
+        expect(groups[1]['lazy'], isFalse);
+        expect(groups[1]['interval'], 300);
+        expect(config['rules'], ['MATCH,Kitsura']);
+      });
+
+      test(
+        'generated groups do not collide with subscription node names',
+        () async {
+          File(path).writeAsStringSync('vless://fixture');
+          var validations = 0;
+          when(
+            () => mock.validateConfig(path),
+          ).thenAnswer((_) async => validations++ == 0 ? 'not YAML' : null);
+          when(() => mock.convertProxies(path)).thenAnswer(
+            (_) async => [
+              {'name': '🧠Smart', 'type': 'vless'},
+              {'name': '🧠Smart 2', 'type': 'vless'},
+              {'name': 'Kitsura', 'type': 'vless'},
+            ],
+          );
+
+          expect(await controller.validateProfile(path), isNull);
+          final config = loadYaml(File(path).readAsStringSync()) as YamlMap;
+          final groups = config['proxy-groups'] as YamlList;
+          expect(groups[0]['name'], 'Kitsura 2');
+          expect(groups[0]['proxies'][0], '🧠Smart 3');
+          expect(groups[1]['name'], '🧠Smart 3');
+          expect(config['rules'], ['MATCH,Kitsura 2']);
+        },
+      );
     });
 
     test('updateConfig delegates to interface', () async {

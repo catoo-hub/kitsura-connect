@@ -7,7 +7,7 @@ import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/views/dashboard/widgets/live_status.dart';
+import 'package:fl_clash/features/connect/live_status.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +60,7 @@ class DeveloperView extends ConsumerWidget {
               unawaited(coreAction.crash());
             },
           ),
-        if (selfUpdateAsset != null)
+        if (appUpdatesEnabled && selfUpdateAsset != null)
           ListItem(
             title: Text(appLocalizations.updateDownloadTest),
             onTap: () {

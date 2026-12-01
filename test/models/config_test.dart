@@ -125,6 +125,7 @@ void main() {
         'skip-cert-verify': true,
         'delay-test-timeout': 5000,
         'mitm-capture': true,
+        'tls-fragment': false,
       });
       expect(json, isNot(contains('mitm')));
     });

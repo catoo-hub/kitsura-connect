@@ -10,6 +10,7 @@ import 'package:fl_clash/common/release_asset.dart';
 import 'package:fl_clash/common/release_version.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/plugins/app.dart';
+import 'package:fl_clash/plugins/device_identity.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' show join;
@@ -20,6 +21,13 @@ class Request {
 
   late final Dio dio;
   late final Dio _clashDio;
+
+  @visibleForTesting
+  Dio get downloadDio => _clashDio;
+
+  @visibleForTesting
+  Future<Map<String, String>> Function() readSubscriptionDeviceHeaders =
+      subscriptionDeviceHeaders;
 
   /// Refuses an untrusted certificate even with the certificate check turned
   /// off, because what it fetches is installed, on Windows as administrator.
@@ -64,13 +72,28 @@ class Request {
     return FlClashHttpOverrides.findProxyForReader(read, uri);
   }
 
-  Future<Response<T>> _download<T>(String url, ResponseType responseType) {
+  Future<Response<T>> _download<T>(
+    String url,
+    ResponseType responseType, {
+    Map<String, String> headers = const {},
+    bool followRedirects = true,
+  }) {
     final target = downloadTarget(url);
     final cancelToken = CancelToken();
     return _clashDio
         .getUri<T>(
           target.uri,
-          options: Options(responseType: responseType, headers: target.headers),
+          options: Options(
+            responseType: responseType,
+            headers: {...target.headers, ...headers},
+            followRedirects: followRedirects,
+            validateStatus: followRedirects
+                ? null
+                : (status) =>
+                      status != null &&
+                      ((status >= 200 && status < 300) ||
+                          const [301, 302, 303, 307, 308].contains(status)),
+          ),
           cancelToken: cancelToken,
         )
         .timeout(
@@ -93,6 +116,66 @@ class Request {
         'getFileResponseForUrl error ${compactError(e)}',
         logLevel: LogLevel.warning,
       );
+      rethrow;
+    }
+  }
+
+  Future<Response<Uint8List>> getSubscriptionResponseForUrl(String url) async {
+    final target = downloadTarget(url);
+    if (target.uri.scheme != 'https' || target.uri.host.isEmpty) {
+      throw MessageException(currentAppLocalizations.subscriptionRequiresHttps);
+    }
+    final Map<String, String> deviceHeaders;
+    try {
+      deviceHeaders = await readSubscriptionDeviceHeaders();
+      if (!RegExp(
+        r'^[a-zA-Z0-9=-]{10,64}$',
+      ).hasMatch(deviceHeaders['x-hwid'] ?? '')) {
+        throw StateError('Invalid device identifier');
+      }
+    } catch (_) {
+      throw MessageException(currentAppLocalizations.hwidUnavailable);
+    }
+    try {
+      var uri = target.uri;
+      var headers = <String, String>{
+        ...target.headers,
+        ...deviceHeaders,
+        'User-Agent': globalState.ua,
+      };
+      for (var redirects = 0; ; redirects++) {
+        final response = await _download<Uint8List>(
+          uri.toString(),
+          ResponseType.bytes,
+          headers: headers,
+          followRedirects: false,
+        );
+        _checkDeviceLimit(response.headers);
+        if (!const [301, 302, 303, 307, 308].contains(response.statusCode)) {
+          return response;
+        }
+        final location = response.headers['location'];
+        final next = location?.length == 1 && location!.single.trim().isNotEmpty
+            ? Uri.tryParse(location.single)
+            : null;
+        final destination = next == null ? null : uri.resolveUri(next);
+        if (redirects >= 5 ||
+            destination == null ||
+            destination.host.isEmpty ||
+            !const ['http', 'https'].contains(destination.scheme) ||
+            (uri.scheme == 'https' && destination.scheme != 'https')) {
+          throw MessageException(
+            currentAppLocalizations.subscriptionRedirectError,
+          );
+        }
+        if (destination.origin != uri.origin) {
+          headers = {'User-Agent': headers['User-Agent']!};
+        }
+        uri = destination.replace(userInfo: '');
+      }
+    } on DioException catch (error) {
+      final headers = error.response?.headers;
+      if (headers != null) _checkDeviceLimit(headers);
       rethrow;
     }
   }
@@ -290,6 +373,18 @@ Future<T> _releaseFile<T>(String name, Future<T> Function() fetch) async {
 
 final request = Request();
 
+void _checkDeviceLimit(Headers headers) {
+  bool enabled(String name) =>
+      headers[name]?.any((value) => value.trim().toLowerCase() == 'true') ??
+      false;
+  if (enabled('x-hwid-max-devices-reached') || enabled('x-hwid-limit')) {
+    throw MessageException(currentAppLocalizations.hwidDeviceLimitReached);
+  }
+  if (enabled('x-hwid-not-supported')) {
+    throw MessageException(currentAppLocalizations.hwidNotAccepted);
+  }
+}
+
 final _feedLink = RegExp(r'<link\b[^>]*\bhref="([^"]+)"');
 
 @visibleForTesting
@@ -323,7 +418,7 @@ Uint8List decompressUnlabeled(Uint8List bytes) {
 
 /// dart:io turns [Uri.userInfo] into Basic credentials still percent-encoded.
 @visibleForTesting
-({Uri uri, Map<String, Object> headers}) downloadTarget(String url) {
+({Uri uri, Map<String, String> headers}) downloadTarget(String url) {
   final uri = url.webUri ?? Uri.parse(url);
   if (uri.userInfo.isEmpty) {
     return (uri: uri, headers: const {});

@@ -4335,4 +4335,65 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.';
+
+  @override
+  String get connectAction => 'Conectar';
+
+  @override
+  String get connectDisconnect => 'Desconectar';
+
+  @override
+  String get connectOptimalLocation => 'Ubicación óptima';
+
+  @override
+  String get connectServer => 'Servidor VPN';
+
+  @override
+  String get connectImportSubscription => 'Añadir suscripción';
+
+  @override
+  String get connectImportHint =>
+      'Añade tu suscripción de Kitsura para conectarte.';
+
+  @override
+  String connectExitCountry(Object country) {
+    return 'País de salida: $country';
+  }
+
+  @override
+  String get copyDiagnosticLogs => 'Copiar registros';
+
+  @override
+  String get diagnosticNextStep =>
+      'Vuelve a intentarlo. Si el error persiste, copia los registros y envíalos al soporte.';
+
+  @override
+  String get tlsFragmentDescription =>
+      'Fragmenta el TLS ClientHello de las nuevas conexiones TCP. Puede ayudar con el filtrado SNI y añade una pequeña demora de conexión. Desactivado por defecto; no afecta a UDP.';
+
+  @override
+  String get tlsFragment => 'TLS Fragment';
+
+  @override
+  String get fakeipDisableMapping => 'Desactivar el mapeo DNS en modo Fake-IP';
+
+  @override
+  String get hwidUnavailable =>
+      'No se pudo obtener el ID del dispositivo. Reinicia la aplicación o contacta con soporte.';
+
+  @override
+  String get hwidDeviceLimitReached =>
+      'Se ha alcanzado el límite de dispositivos de la suscripción. Elimina un dispositivo que no uses desde tu cuenta o contacta con soporte.';
+
+  @override
+  String get hwidNotAccepted =>
+      'El servidor de suscripción no aceptó el HWID del dispositivo. Revisa el enlace de suscripción o contacta con soporte.';
+
+  @override
+  String get subscriptionRedirectError =>
+      'No se pudo seguir la redirección de la suscripción de forma segura. Usa el enlace HTTPS final de la suscripción.';
+
+  @override
+  String get subscriptionRequiresHttps =>
+      'Usa un enlace de suscripción HTTPS para proteger el ID de tu dispositivo.';
 }

@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:fl_clash/common/release_asset.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
-import 'package:yaml/yaml.dart';
 
 import '../../tool/package.dart' as package;
 import '../../tool/src/package/context.dart';
@@ -16,23 +15,18 @@ const _version = '0.9.5';
 String _read(String relative) =>
     File(p.join(Directory.current.path, relative)).readAsStringSync();
 
-/// Packages every row of the release matrix in build.yaml the way CI does,
-/// with each file holding its own name, and merges them into [directory].
 Future<void> _writeRelease(String directory) async {
-  final workflow = loadYaml(_read('.github/workflows/build.yaml')) as YamlMap;
-  final rows =
-      (((workflow['jobs'] as YamlMap)['build'] as YamlMap)['strategy']
-              as YamlMap)['matrix']['include']
-          as YamlList;
+  final rows = [
+    (ReleaseOs.android, ReleaseArch.universal),
+    for (final os in [ReleaseOs.windows, ReleaseOs.linux, ReleaseOs.macos])
+      for (final arch in [ReleaseArch.amd64, ReleaseArch.arm64]) (os, arch),
+  ];
   final entries = <ManifestEntry>[];
-  for (final row in rows.cast<YamlMap>()) {
-    final os = ReleaseOs.values.byName(row['platform'] as String);
+  for (final (os, arch) in rows) {
     final context = PackageContext(
       root: Directory.current.path,
       os: os,
-      arch: os == ReleaseOs.android
-          ? ReleaseArch.universal
-          : ReleaseArch.values.byName(row['arch'] as String),
+      arch: arch,
       line: ReleaseLine.dev,
       version: _version,
       channel: 'stable',
@@ -65,22 +59,22 @@ Future<void> _writeRelease(String directory) async {
 void main() {
   test('reads the names the site asks for from its script', () {
     expect(siteAssetNames(_read(siteScript), _version), [
-      'FlClash-0.9.5-android-arm64.apk',
-      'FlClash-0.9.5-android-armv7.apk',
-      'FlClash-0.9.5-android-amd64.apk',
-      'FlClash-0.9.5-windows-amd64-setup.exe',
-      'FlClash-0.9.5-windows-arm64-setup.exe',
-      'FlClash-0.9.5-windows-amd64-portable.zip',
-      'FlClash-0.9.5-windows-arm64-portable.zip',
-      'FlClash-0.9.5-macos-arm64.dmg',
-      'FlClash-0.9.5-macos-amd64.dmg',
-      'FlClash-0.9.5-linux-amd64.deb',
-      'FlClash-0.9.5-linux-arm64.deb',
-      'FlClash-0.9.5-linux-amd64.rpm',
-      'FlClash-0.9.5-linux-arm64.rpm',
-      'FlClash-0.9.5-linux-amd64.AppImage',
-      'FlClash-0.9.5-linux-arm64.AppImage',
-      'FlClash-0.9.5-SHA256SUMS',
+      'KitsuraConnect-0.9.5-android-arm64.apk',
+      'KitsuraConnect-0.9.5-android-armv7.apk',
+      'KitsuraConnect-0.9.5-android-amd64.apk',
+      'KitsuraConnect-0.9.5-windows-amd64-setup.exe',
+      'KitsuraConnect-0.9.5-windows-arm64-setup.exe',
+      'KitsuraConnect-0.9.5-windows-amd64-portable.zip',
+      'KitsuraConnect-0.9.5-windows-arm64-portable.zip',
+      'KitsuraConnect-0.9.5-macos-arm64.dmg',
+      'KitsuraConnect-0.9.5-macos-amd64.dmg',
+      'KitsuraConnect-0.9.5-linux-amd64.deb',
+      'KitsuraConnect-0.9.5-linux-arm64.deb',
+      'KitsuraConnect-0.9.5-linux-amd64.rpm',
+      'KitsuraConnect-0.9.5-linux-arm64.rpm',
+      'KitsuraConnect-0.9.5-linux-amd64.AppImage',
+      'KitsuraConnect-0.9.5-linux-arm64.AppImage',
+      'KitsuraConnect-0.9.5-SHA256SUMS',
     ]);
   });
 
@@ -92,19 +86,19 @@ void main() {
     expect(
       names,
       containsAll([
-        'FlClash-0.9.5-windows-arm64-setup.exe',
-        'FlClash-0.9.5-windows-arm64-portable.zip',
-        'FlClash-0.9.5-linux-arm64.AppImage',
-        'FlClash-0.9.5-linux-arm64.deb',
-        'FlClash-0.9.5-linux-arm64.rpm',
+        'KitsuraConnect-0.9.5-windows-arm64-setup.exe',
+        'KitsuraConnect-0.9.5-windows-arm64-portable.zip',
+        'KitsuraConnect-0.9.5-linux-arm64.AppImage',
+        'KitsuraConnect-0.9.5-linux-arm64.deb',
+        'KitsuraConnect-0.9.5-linux-arm64.rpm',
       ]),
     );
   });
 
   test('reads both disk images of the Homebrew cask', () {
     expect(homebrewAssetNames(_read(homebrewCaskTemplate), _version), [
-      'FlClash-0.9.5-macos-arm64.dmg',
-      'FlClash-0.9.5-macos-amd64.dmg',
+      'KitsuraConnect-0.9.5-macos-arm64.dmg',
+      'KitsuraConnect-0.9.5-macos-amd64.dmg',
     ]);
   });
 
@@ -112,13 +106,13 @@ void main() {
     expect(
       updaterAssetNames(_version),
       unorderedEquals([
-        'FlClash-0.9.5-android-arm64.apk',
-        'FlClash-0.9.5-android-armv7.apk',
-        'FlClash-0.9.5-android-amd64.apk',
-        'FlClash-0.9.5-windows-amd64-setup.exe',
-        'FlClash-0.9.5-windows-arm64-setup.exe',
-        'FlClash-0.9.5-macos-arm64.dmg',
-        'FlClash-0.9.5-macos-amd64.dmg',
+        'KitsuraConnect-0.9.5-android-arm64.apk',
+        'KitsuraConnect-0.9.5-android-armv7.apk',
+        'KitsuraConnect-0.9.5-android-amd64.apk',
+        'KitsuraConnect-0.9.5-windows-amd64-setup.exe',
+        'KitsuraConnect-0.9.5-windows-arm64-setup.exe',
+        'KitsuraConnect-0.9.5-macos-arm64.dmg',
+        'KitsuraConnect-0.9.5-macos-amd64.dmg',
       ]),
     );
   });
@@ -133,14 +127,16 @@ void main() {
     );
     expect(
       () => homebrewAssetNames(
-        _read(homebrewCaskTemplate).replaceFirst('FlClash-', 'FlClash-LINE-'),
+        _read(
+          homebrewCaskTemplate,
+        ).replaceFirst('KitsuraConnect-', 'KitsuraConnect-LINE-'),
         _version,
       ),
       throwsA(isA<PackageError>()),
     );
   });
 
-  group('a release built by the CI matrix', () {
+  group('a release with every supported package', () {
     late Directory temp;
 
     setUp(() => temp = Directory.systemTemp.createTempSync('release_contract'));
@@ -155,10 +151,11 @@ void main() {
     test('names each reader of a missing file', () async {
       await _writeRelease(temp.path);
       File(
-        p.join(temp.path, 'FlClash-0.9.5-windows-arm64-setup.exe'),
+        p.join(temp.path, 'KitsuraConnect-0.9.5-windows-arm64-setup.exe'),
       ).deleteSync();
 
-      const missing = 'FlClash-0.9.5-windows-arm64-setup.exe, which is missing';
+      const missing =
+          'KitsuraConnect-0.9.5-windows-arm64-setup.exe, which is missing';
       expect(releaseContractFailures(Directory.current.path, temp.path), [
         '$siteScript looks for $missing',
         '$releaseNotesTemplate looks for $missing',
@@ -168,7 +165,7 @@ void main() {
 
     test('catches a checksum file that misstates an installer', () async {
       await _writeRelease(temp.path);
-      final sums = File(p.join(temp.path, 'FlClash-0.9.5-SHA256SUMS'));
+      final sums = File(p.join(temp.path, 'KitsuraConnect-0.9.5-SHA256SUMS'));
       sums.writeAsStringSync(
         sums
             .readAsLinesSync()
@@ -182,7 +179,7 @@ void main() {
 
       const failure =
           'in-app updater finds no matching sha256 for '
-          'FlClash-0.9.5-android-arm64.apk in FlClash-0.9.5-SHA256SUMS';
+          'KitsuraConnect-0.9.5-android-arm64.apk in KitsuraConnect-0.9.5-SHA256SUMS';
       expect(releaseContractFailures(Directory.current.path, temp.path), [
         failure,
       ]);
@@ -191,7 +188,7 @@ void main() {
     test('catches an installer left from an earlier run that neither list '
         'names', () async {
       await _writeRelease(temp.path);
-      const stale = 'FlClash-0.9.5-android-arm64.apk';
+      const stale = 'KitsuraConnect-0.9.5-android-arm64.apk';
       writeManifest(temp.path, [
         for (final entry in readManifest(temp.path))
           if (entry.name != stale) entry,

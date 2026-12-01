@@ -1,6 +1,5 @@
-import 'dart:math' as math;
-
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/connect/world_map.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -226,7 +225,7 @@ class _ThemeLivePreviewState extends ConsumerState<ThemeLivePreview>
   }
 }
 
-enum _MiniPage { dashboard, proxies, profiles, tools }
+enum _MiniPage { connect, proxies, profiles, tools }
 
 /// A phone-shaped sketch of the home page, drawn in [colorScheme].
 ///
@@ -262,16 +261,20 @@ class MiniScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sketch = SizedBox.expand(
-      child: CustomPaint(
-        painter: _MiniScreenPainter(
-          colorScheme: colorScheme,
-          floatingBar: floatingBar,
-          liquidGlass: liquidGlass,
-          selected: selected,
-          previous: previous,
-          progress: progress,
-          tabAnimation: tabAnimation,
+    final sketch = FutureBuilder<ConnectMapData>(
+      future: ConnectMapData.load(),
+      builder: (_, snapshot) => SizedBox.expand(
+        child: CustomPaint(
+          painter: _MiniScreenPainter(
+            colorScheme: colorScheme,
+            floatingBar: floatingBar,
+            liquidGlass: liquidGlass,
+            selected: selected,
+            previous: previous,
+            progress: progress,
+            tabAnimation: tabAnimation,
+            map: snapshot.data,
+          ),
         ),
       ),
     );
@@ -378,8 +381,10 @@ class _MiniScreenPainter extends CustomPainter {
     required this.previous,
     required this.progress,
     required this.tabAnimation,
+    required this.map,
   });
 
+  final ConnectMapData? map;
   final ColorScheme colorScheme;
   final bool floatingBar;
   final bool liquidGlass;
@@ -548,7 +553,10 @@ class _MiniScreenPainter extends CustomPainter {
       offset + margin,
       margin,
       offset + size.width - margin,
-      size.height - geometry.pageBottom,
+      size.height -
+          (_pageOf(index) == _MiniPage.connect && floatingBar
+              ? margin * 2 + geometry.bar.height
+              : geometry.pageBottom),
     );
     if (alpha < 255) {
       canvas.saveLayer(null, Paint()..color = Color.fromARGB(alpha, 0, 0, 0));
@@ -561,6 +569,7 @@ class _MiniScreenPainter extends CustomPainter {
       colorScheme,
       geometry.unit,
       content,
+      map: map,
       blur: blur,
     ).paint(_pageOf(index));
     canvas.restore();
@@ -618,7 +627,8 @@ class _MiniScreenPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MiniScreenPainter oldDelegate) {
-    return oldDelegate.colorScheme != colorScheme ||
+    return oldDelegate.map != map ||
+        oldDelegate.colorScheme != colorScheme ||
         oldDelegate.floatingBar != floatingBar ||
         oldDelegate.liquidGlass != liquidGlass ||
         oldDelegate.selected != selected ||
@@ -636,6 +646,7 @@ class _PageSketch {
     this.colorScheme,
     this.unit,
     this.content, {
+    this.map,
     this.blur,
   }) : width = content.width / unit,
        card = SurfaceLevel.card.colorOf(colorScheme),
@@ -646,6 +657,7 @@ class _PageSketch {
 
   static const double _gap = 0.6;
 
+  final ConnectMapData? map;
   final Canvas canvas;
   final ColorScheme colorScheme;
   final double unit;
@@ -660,8 +672,8 @@ class _PageSketch {
 
   void paint(_MiniPage page) {
     switch (page) {
-      case _MiniPage.dashboard:
-        _dashboard(_header(actions: 1));
+      case _MiniPage.connect:
+        _connect(_header(actions: 2));
       case _MiniPage.proxies:
         _proxies(_header(actions: 2));
       case _MiniPage.profiles:
@@ -716,119 +728,37 @@ class _PageSketch {
     return 2.8;
   }
 
-  void _dashboard(double top) {
-    var y = top;
-    final status = _rect(0, y, width, 6.2);
-    final buttonX = width - 3;
-    final buttonY = y + 3.1;
-    _block(status, card);
+  void _connect(double top) {
+    final height = content.height / unit;
+    final panel = _rect(0, top, width, height - top);
+    _block(panel, inset);
     canvas
       ..save()
-      ..clipPath(_shape(5).getOuterPath(status))
-      ..drawCircle(
-        _rect(buttonX, buttonY, 0, 0).topLeft,
-        unit * 4.6,
-        Paint()
-          ..color = colorScheme.primary.withValues(alpha: 0.1)
-          ..maskFilter = blur,
-      )
-      ..restore();
-    _dot(buttonX, buttonY, 1.8, colorScheme.primary);
-    for (final dx in [-0.675, 0.325]) {
-      _pill(buttonX + dx, buttonY - 0.6, 0.35, 1.2, colorScheme.onPrimary);
-    }
-    _pill(1, y + 0.9, 3, 0.7, line);
-    _dot(1.9, y + 3, 0.9, inset);
-    _pill(3.5, y + 2.3, 5, 0.9, text);
-    _pill(3.5, y + 3.5, 2.4, 0.7, inset);
-    _pill(1, y + 4.8, 2.4, 0.7, line);
-    _pill(4.6, y + 4.8, 3.6, 0.7, line);
-    y += 6.2 + _gap;
-
-    _block(_rect(0, y, width, 5.8), card);
-    _pill(1, y + 0.9, 4.5, 0.7, line);
-    final tileWidth = (width - 2.6) / 2;
-    for (var i = 0; i < 2; i++) {
-      final x = 1 + i * (tileWidth + 0.6);
-      final tile = _rect(x, y + 2.1, tileWidth, 2.9);
-      _block(tile, inset, extent: 2.9);
-      _pill(x + 0.6, y + 2.65, 2.4, 0.7, line);
-      _speedGraph(
-        tile,
-        phase: i * 1.7,
-        color: i == 0
-            ? colorScheme.primary.withValues(alpha: 0.5)
-            : colorScheme.primary,
-      );
-    }
-    y += 5.8 + _gap;
-
-    _block(_rect(0, y, width, 4.4), card);
-    _pill(1, y + 0.9, 4, 0.7, line);
-    final segment = (width - 2.6) / 3;
+      ..clipPath(_shape(5).getOuterPath(panel))
+      ..translate(panel.left, panel.top);
+    final scale = panel.width / 520;
+    canvas.scale(scale);
+    map?.paint(
+      canvas,
+      Size(520, panel.height / scale),
+      dark: colorScheme.brightness == Brightness.dark,
+    );
+    canvas.restore();
     for (var i = 0; i < 3; i++) {
-      final x = 1 + i * (segment + 0.3);
-      _pill(x, y + 2.1, segment, 1.6, i == 0 ? colorScheme.primary : inset);
-      _dot(
-        x + segment / 2,
-        y + 2.9,
-        0.3,
-        i == 0 ? colorScheme.onPrimary : line,
-      );
+      _dot(0.8 + i * 0.75, top + 0.8, 0.22, line);
     }
-    y += 4.4 + _gap;
-
-    _block(_rect(0, y, width, 3), card);
-    _dot(1.9, y + 1.5, 0.9, colorScheme.primary);
-    _pill(3.4, y + 1.1, 2.4, 0.8, line);
-    _pill(width - 3.6, y + 0.8, 2.6, 1.4, colorScheme.primary);
-    _dot(width - 1.7, y + 1.5, 0.55, colorScheme.onPrimary);
-    y += 3 + _gap;
-
-    for (var i = 0; i < 3; i++) {
-      _block(_rect(0, y, width, 4.5), card);
-      _pill(1, y + 0.9, 3.5 + i % 2, 0.7, line);
-      y += 4.5 + _gap;
-    }
-  }
-
-  void _speedGraph(Rect tile, {required double phase, required Color color}) {
-    const steps = 16;
-    final path = Path();
-    for (var i = 0; i <= steps; i++) {
-      final x = tile.left + tile.width * i / steps;
-      final y =
-          tile.top +
-          tile.height * 0.68 +
-          math.sin(i * 0.9 + phase) * unit * 0.35;
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    final area = Path.from(path)
-      ..lineTo(tile.right, tile.bottom)
-      ..lineTo(tile.left, tile.bottom)
-      ..close();
-    canvas
-      ..save()
-      ..clipPath(_shape(2.9).getOuterPath(tile))
-      ..drawPath(
-        area,
-        Paint()
-          ..color = color.withValues(alpha: color.a * 0.2)
-          ..maskFilter = blur,
-      )
-      ..drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = unit * 0.15
-          ..color = color
-          ..maskFilter = blur,
-      )
-      ..restore();
+    _pill(width - 2.8, top + 0.4, 2.2, 0.85, card);
+    _pill(width - 2.4, top + 0.7, 1.4, 0.2, line);
+    final footer = height - 3.2;
+    _block(_rect(0, footer, width, 3.2), card);
+    _pill(0.8, footer + 0.7, 3.4, 0.4, line);
+    _pill(0.8, footer + 1.6, 4.7, 0.55, text);
+    _pill(width - 5, footer + 0.8, 4.2, 1.7, const Color(0xFF0868F9));
+    _pill(width - 4.1, footer + 1.5, 2.4, 0.3, const Color(0xFFFFFFFF));
+    _block(_rect(0.8, footer - 3, width - 1.6, 2.2), card, extent: 2.2);
+    _dot(1.8, footer - 1.9, 0.45, line);
+    _pill(3, footer - 2.2, 6, 0.55, text);
+    _dot(width - 1.8, footer - 1.9, 0.18, line);
   }
 
   void _proxies(double top) {

@@ -170,7 +170,6 @@ class SetupAction extends _$SetupAction {
     runTime.value = _nextRunTime(runTime.value, now.difference(startTime));
   }
 
-  @protected
   Future<DateTime?> serviceStartTime() async => service?.getRunTime();
 
   Future<void> initStatus() async {

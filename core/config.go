@@ -250,6 +250,7 @@ func applyOptions(options CoreOptions) {
 	setTestURL(options.TestURL)
 	provider.SetDefaultTestTimeout(timeoutFromMillis(options.DelayTestTimeout, 0))
 	skipCertVerify.Store(options.SkipCertVerify)
+	tlsFragmentEnabled.Store(options.TLSFragment)
 }
 
 func patchTun(target *LC.Tun, params *tunSchema) {

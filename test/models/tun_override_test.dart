@@ -12,6 +12,12 @@ ProfileOverrides _decode(Map<String, Object?> json) {
 }
 
 void main() {
+  test('the default TUN device is a valid interface name', () {
+    expect(const Tun().device, 'KitsuraConnect');
+    expect(const Tun().device.length, lessThan(16));
+    expect(const Tun().device, isNot(contains(RegExp(r'\s'))));
+  });
+
   test('every TunOverrideKey is a key of the core TUN section', () {
     final source = File('core/Clash.Meta/config/config.go').readAsStringSync();
     final body = RegExp(

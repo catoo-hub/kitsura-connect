@@ -4,20 +4,23 @@ import 'dart:typed_data';
 /// since a profile can inline tens of thousands of rules.
 class RuleTable {
   final Int64List _hashes;
+  final String? matchTarget;
 
-  const RuleTable._(this._hashes);
+  const RuleTable._(this._hashes, {this.matchTarget});
 
   static RuleTable fromJson(Object? result) {
     final rules = (result as Map)['rules'] as List;
     final hashes = Int64List(rules.length);
+    String? matchTarget;
     for (var index = 0; index < rules.length; index++) {
       final rule = rules[index] as Map;
-      hashes[index] = _hashOf(
-        rule['type'] as String,
-        rule['payload'] as String,
-      );
+      final type = rule['type'] as String;
+      hashes[index] = _hashOf(type, rule['payload'] as String);
+      if (matchTarget == null && (type == 'Match' || type == 'MATCH')) {
+        matchTarget = rule['target'] as String?;
+      }
     }
-    return RuleTable._(hashes);
+    return RuleTable._(hashes, matchTarget: matchTarget);
   }
 
   factory RuleTable.of(Iterable<({String type, String payload})> rules) =>

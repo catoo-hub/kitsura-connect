@@ -131,6 +131,7 @@ type CoreOptions struct {
 	// keeps the timeout in force.
 	DelayTestTimeout int64 `json:"delay-test-timeout"`
 	MITMCapture      bool  `json:"mitm-capture"`
+	TLSFragment      bool  `json:"tls-fragment"`
 }
 
 type SetupBase struct {

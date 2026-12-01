@@ -340,7 +340,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(store.installed, [_certificate]);
-      expect(find.text('certutil missing'), findsOneWidget);
+      expect(find.textContaining('certutil missing'), findsOneWidget);
+      expect(
+        find.text(currentAppLocalizations.copyDiagnosticLogs),
+        findsOneWidget,
+      );
       expect(
         find.text(currentAppLocalizations.mitmTrustUntrusted),
         findsOneWidget,

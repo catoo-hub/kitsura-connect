@@ -95,7 +95,7 @@ class LinkManager {
     if (!protocolSchemes.contains(uri.scheme)) {
       return;
     }
-    commonPrint.log('onAppLink: $uri');
+    commonPrint.log('Subscription app link received');
     final url = _installConfigUrl(uri);
     if (url != null) {
       installConfigCallBack(url);

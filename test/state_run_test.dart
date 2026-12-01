@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -120,6 +123,95 @@ void main() {
       expect(find.textContaining('loud failure'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('copies a sanitized report from an error dialog', (
+      tester,
+    ) async {
+      await pumpHost(tester);
+      String? clipboard;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboard = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await globalState.safeRun<void>(
+        () => throw StateError(
+          'HTTP 403 https://panel.example/sub/private-token',
+        ),
+        silence: false,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(currentAppLocalizations.copyDiagnosticLogs));
+      await tester.pumpAndSettle();
+
+      expect(clipboard, contains('HTTP 403'));
+      expect(clipboard, isNot(contains('private-token')));
+      expect(clipboard, isNot(contains('panel.example')));
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('an error banner opens the report dialog', (tester) async {
+      await pumpHost(tester);
+      await globalState.safeRun<void>(
+        () => throw StateError('connection refused'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('connection refused'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(
+        find.text(currentAppLocalizations.copyDiagnosticLogs),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('shows the transport cause without leaking its endpoint', (
+      tester,
+    ) async {
+      await pumpHost(tester);
+      await globalState.safeRun<void>(
+        () => throw DioException(
+          requestOptions: RequestOptions(
+            path: 'https://panel.example/sub/token',
+          ),
+          type: DioExceptionType.connectionError,
+          error: const SocketException('Connection refused by private.example'),
+        ),
+        silence: false,
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Connection refused'), findsOneWidget);
+      expect(find.textContaining('private.example'), findsNothing);
+      expect(find.textContaining('panel.example'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('a late failure does not open a dialog after unmount', (
+      tester,
+    ) async {
+      await pumpHost(tester);
+      final result = Completer<void>();
+      final run = globalState.safeRun(() => result.future, silence: false);
+      await tester.pumpWidget(const SizedBox.shrink());
+      result.completeError(StateError('late failure'));
+      await run;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('accepts a synchronous function', (tester) async {

@@ -1110,7 +1110,7 @@ void main() {
         proxyGroups: const [],
         rules: const [],
         addedRules: await database.rulesDao.queryAddedRules(1).get(),
-        defaultUA: 'FlClash-Test',
+        defaultUA: 'KitsuraConnect-Test',
         exitTargets: profiles[1]!,
       ),
     );

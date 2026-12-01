@@ -4288,4 +4288,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Conditions on one field match any of them, on different fields all.';
+
+  @override
+  String get connectAction => 'Connect';
+
+  @override
+  String get connectDisconnect => 'Disconnect';
+
+  @override
+  String get connectOptimalLocation => 'Optimal location';
+
+  @override
+  String get connectServer => 'VPN server';
+
+  @override
+  String get connectImportSubscription => 'Import subscription';
+
+  @override
+  String get connectImportHint =>
+      'Add your Kitsura subscription to get connected.';
+
+  @override
+  String connectExitCountry(Object country) {
+    return 'Exit country: $country';
+  }
+
+  @override
+  String get copyDiagnosticLogs => 'Copy logs';
+
+  @override
+  String get diagnosticNextStep =>
+      'Try again. If it still fails, copy the logs and send them to support.';
+
+  @override
+  String get tlsFragmentDescription =>
+      'Splits TLS ClientHello on new TCP connections. May help with SNI filtering, with a small connection overhead. Off by default; UDP is unaffected.';
+
+  @override
+  String get tlsFragment => 'TLS Fragment';
+
+  @override
+  String get fakeipDisableMapping => 'Disable DNS mapping in Fake-IP mode';
+
+  @override
+  String get hwidUnavailable =>
+      'Could not get the device ID. Restart the app or contact support.';
+
+  @override
+  String get hwidDeviceLimitReached =>
+      'The subscription device limit has been reached. Remove an unused device in your account or contact support.';
+
+  @override
+  String get hwidNotAccepted =>
+      'The subscription server did not accept the device HWID. Check the subscription link or contact support.';
+
+  @override
+  String get subscriptionRedirectError =>
+      'Could not safely follow the subscription redirect. Use the final HTTPS subscription link.';
+
+  @override
+  String get subscriptionRequiresHttps =>
+      'Use an HTTPS subscription link to protect your device ID.';
 }

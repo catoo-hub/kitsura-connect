@@ -27,6 +27,7 @@ abstract class CoreOptions with _$CoreOptions {
     @JsonKey(name: 'delay-test-timeout')
     int delayTestTimeout,
     @Default(false) @JsonKey(name: 'mitm-capture') bool mitmCapture,
+    @Default(false) @JsonKey(name: 'tls-fragment') bool tlsFragment,
   }) = _CoreOptions;
 
   factory CoreOptions.fromJson(Map<String, Object?> json) =>

@@ -4285,4 +4285,65 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Условия по одному полю объединяются через «или», по разным полям — через «и».';
+
+  @override
+  String get connectAction => 'Подключить';
+
+  @override
+  String get connectDisconnect => 'Отключить';
+
+  @override
+  String get connectOptimalLocation => 'Оптимальная локация';
+
+  @override
+  String get connectServer => 'VPN-сервер';
+
+  @override
+  String get connectImportSubscription => 'Добавить подписку';
+
+  @override
+  String get connectImportHint =>
+      'Добавьте подписку Kitsura, чтобы подключиться.';
+
+  @override
+  String connectExitCountry(Object country) {
+    return 'Страна выхода: $country';
+  }
+
+  @override
+  String get copyDiagnosticLogs => 'Скопировать логи';
+
+  @override
+  String get diagnosticNextStep =>
+      'Повторите попытку. Если ошибка повторится, скопируйте логи и отправьте их в поддержку.';
+
+  @override
+  String get tlsFragmentDescription =>
+      'Разбивает TLS ClientHello для новых TCP-соединений. Может помочь при блокировке по SNI, немного увеличивая время подключения. По умолчанию выключено; не влияет на UDP.';
+
+  @override
+  String get tlsFragment => 'TLS Fragment';
+
+  @override
+  String get fakeipDisableMapping => 'Отключить DNS-маппинг в режиме Fake-IP';
+
+  @override
+  String get hwidUnavailable =>
+      'Не удалось получить ID устройства. Перезапустите приложение или обратитесь в поддержку.';
+
+  @override
+  String get hwidDeviceLimitReached =>
+      'Достигнут лимит устройств для подписки. Удалите неиспользуемое устройство в личном кабинете или обратитесь в поддержку.';
+
+  @override
+  String get hwidNotAccepted =>
+      'Сервер подписки не принял HWID устройства. Проверьте ссылку подписки или обратитесь в поддержку.';
+
+  @override
+  String get subscriptionRedirectError =>
+      'Не удалось безопасно перейти по перенаправлению подписки. Используйте конечную HTTPS-ссылку подписки.';
+
+  @override
+  String get subscriptionRequiresHttps =>
+      'Для защиты ID устройства используйте HTTPS-ссылку подписки.';
 }

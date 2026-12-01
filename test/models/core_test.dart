@@ -30,8 +30,25 @@ void main() {
         'skip-cert-verify': false,
         'delay-test-timeout': defaultDelayTestTimeout,
         'mitm-capture': false,
+        'tls-fragment': false,
       });
     });
+  });
+
+  test('TLS Fragment defaults off and survives options serialization', () {
+    expect(const AppSettingProps().tlsFragment, isFalse);
+    expect(AppSettingProps.fromJson({}).tlsFragment, isFalse);
+    final settings = AppSettingProps.fromJson(
+      jsonDecode(jsonEncode(const AppSettingProps(tlsFragment: true)))
+          as Map<String, Object?>,
+    );
+    expect(settings.tlsFragment, isTrue);
+    expect(CoreOptions.fromJson({'test-url': ''}).tlsFragment, isFalse);
+    final options = CoreOptions.fromJson(
+      const CoreOptions(testUrl: '', tlsFragment: true).toJson(),
+    );
+    expect(options.tlsFragment, isTrue);
+    expect(options.toJson()['tls-fragment'], isTrue);
   });
 
   group('UpdateParams', () {

@@ -326,9 +326,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text(
+      find.textContaining(
         'The rule set mixes domains and IP ranges, so its type cannot be told',
       ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(currentAppLocalizations.copyDiagnosticLogs),
       findsOneWidget,
     );
     expect(action.put, isEmpty);

@@ -36,7 +36,7 @@ Future<YamlMap> _tunOf({
       proxyGroups: const [],
       rules: const [],
       addedRules: const [],
-      defaultUA: 'FlClash-Test',
+      defaultUA: 'KitsuraConnect-Test',
     ),
   );
   final config = loadYaml(result.yaml) as YamlMap;

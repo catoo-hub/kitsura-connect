@@ -1235,5 +1235,22 @@
   "selectHttpRequestHint": "リクエスト、レスポンス、所要時間がここに表示されます",
   "httpConditionShows": "{count} 件のリクエストに絞り込みます",
   "httpConditionValuesIn": "現在のリクエストの{field}",
-  "httpConditionTip": "同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。"
+  "httpConditionTip": "同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。",
+  "connectAction": "接続",
+  "connectDisconnect": "切断",
+  "connectOptimalLocation": "最適なロケーション",
+  "connectServer": "VPN サーバー",
+  "connectImportSubscription": "サブスクリプションを追加",
+  "connectImportHint": "Kitsura のサブスクリプションを追加して接続してください。",
+  "connectExitCountry": "出口の国：{country}",
+  "copyDiagnosticLogs": "ログをコピー",
+  "diagnosticNextStep": "再試行してください。解決しない場合はログをコピーし、サポートへ送信してください。",
+  "tlsFragmentDescription": "新しい TCP 接続の TLS ClientHello を分割します。SNI フィルタリングに有効な場合がありますが、接続に少し時間がかかります。既定では無効で、UDP には影響しません。",
+  "tlsFragment": "TLS Fragment",
+  "fakeipDisableMapping": "Fake-IP モードで DNS マッピングを無効化",
+  "hwidUnavailable": "デバイス ID を取得できませんでした。アプリを再起動するか、サポートにお問い合わせください。",
+  "hwidDeviceLimitReached": "サブスクリプションのデバイス数の上限に達しました。マイページから使用していないデバイスを削除するか、サポートにお問い合わせください。",
+  "hwidNotAccepted": "サブスクリプションサーバーがデバイスの HWID を受け付けませんでした。サブスクリプションリンクを確認するか、サポートにお問い合わせください。",
+  "subscriptionRedirectError": "サブスクリプションのリダイレクト先に安全にアクセスできませんでした。転送先の最終的な HTTPS サブスクリプションリンクを使用してください。",
+  "subscriptionRequiresHttps": "デバイス ID を保護するため、HTTPS のサブスクリプションリンクを使用してください。"
 }

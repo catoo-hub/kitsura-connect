@@ -1,8 +1,8 @@
 script_template: inno_setup.iss
-app_id: 728B3532-C74B-4870-9068-BE70FE12A3E6
-app_name: FlClash
-publisher: chen08209
-publisher_url: https://github.com/chen08209/FlClash
-display_name: FlClash
-executable_name: FlClash.exe
+app_id: 66350FDC-C6D9-40CF-9442-96651B096F75
+app_name: KitsuraConnect
+publisher: Kitsura
+publisher_url: https://github.com/catoo-hub/kitsura-connect
+display_name: Kitsura Connect
+executable_name: KitsuraConnect.exe
 setup_icon_file: windows\runner\resources\app_icon.ico

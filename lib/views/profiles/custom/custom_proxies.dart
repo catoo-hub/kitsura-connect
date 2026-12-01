@@ -296,7 +296,7 @@ class _CustomProxiesViewState extends ConsumerState<CustomProxiesView> {
         for (final proxy in previous) proxy.definition,
       ]);
     } catch (error) {
-      await dialogs.showAlert(message: TextSpan(text: compactError(error)));
+      await dialogs.showError(error: error);
       return;
     }
     if (!mounted) {

@@ -213,35 +213,75 @@ void main() {
     });
   });
 
-  YamlList releaseSteps() {
-    final workflow =
-        loadYaml(File('.github/workflows/build.yaml').readAsStringSync())
-            as YamlMap;
-    return workflow['jobs']['upload']['steps'] as YamlList;
-  }
+  test(
+    'publishing is manual, opt-in and limited to the Kitsura repository',
+    () {
+      final workflow =
+          loadYaml(
+                File(
+                  '.github/workflows/release-windows.yaml',
+                ).readAsStringSync(),
+              )
+              as YamlMap;
+      expect((workflow['on'] as YamlMap).keys, ['workflow_dispatch']);
+      expect(
+        workflow['on']['workflow_dispatch']['inputs']['publish']['default'],
+        false,
+      );
+      expect(workflow['permissions']['contents'], 'read');
+      final publish = workflow['jobs']['publish'] as YamlMap;
+      expect(
+        publish['if'],
+        "github.repository == 'catoo-hub/kitsura-connect' && inputs.publish",
+      );
+      expect(publish['needs'], 'build');
+      expect(publish['permissions']['contents'], 'write');
+      final command = (publish['steps'] as YamlList).last['run'] as String;
+      expect(command, contains('--verify-tag'));
+      expect(command, isNot(contains('--clobber')));
+    },
+  );
 
-  test('a release is announced once its packages are out, and pruned last', () {
-    final steps = [
-      for (final step in releaseSteps()) (step as YamlMap)['name'] as String?,
-    ];
-    int at(String name) {
-      expect(steps, contains(name));
-      return steps.indexOf(name);
+  test('inherited workflows cannot publish or moderate automatically', () {
+    for (final name in ['build', 'pages', 'issue-gate']) {
+      final source = File('.github/workflows/$name.yaml').readAsStringSync();
+      final workflow = loadYaml(source) as YamlMap;
+      expect((workflow['on'] as YamlMap).keys, ['workflow_dispatch']);
+      expect(source, isNot(contains('Post to Telegram')));
+      expect(source, isNot(contains('push-to-another-repository')));
+      expect(source, isNot(contains('Delete superseded prereleases')));
     }
-
-    final announced = at('Post to Telegram');
-    expect(announced, greaterThan(at('Release')));
-    expect(announced, greaterThan(at('Push to Homebrew tap')));
-    expect(announced, greaterThan(at('Push to fdroid repo')));
-    expect(at('Delete superseded prereleases'), steps.length - 1);
   });
 
-  test('the prune fails when a page of the release list does', () {
-    final prune = releaseSteps().cast<YamlMap>().singleWhere(
-      (step) => step['name'] == 'Delete superseded prereleases',
+  test('Windows release verifies the updater artifacts before uploading', () {
+    final workflow =
+        loadYaml(
+              File('.github/workflows/release-windows.yaml').readAsStringSync(),
+            )
+            as YamlMap;
+    final steps = (workflow['jobs']['build']['steps'] as YamlList)
+        .cast<YamlMap>()
+        .toList();
+    int step(String name) => steps.indexWhere((item) => item['name'] == name);
+    expect(
+      step('Apply Kitsura core patches'),
+      lessThan(step('Package Windows x64')),
     );
-
-    expect(prune['run'], contains('gh api --paginate'));
-    expect(prune['shell'], 'bash', reason: 'GitHub adds pipefail to bash');
+    expect(
+      steps[step('Package Windows x64')]['run'],
+      contains('--targets exe,zip'),
+    );
+    expect(
+      steps[step('Install Inno Setup 6.7.4')]['run'],
+      contains(
+        'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c',
+      ),
+    );
+    final verify = step('Verify release artifacts');
+    expect(verify, greaterThan(step('Package Windows x64')));
+    expect(verify, lessThan(step('Upload build artifacts')));
+    expect(steps[verify]['run'], contains('Get-FileHash'));
+    expect(steps[verify]['run'], contains('SHA256SUMS'));
+    expect(steps[verify]['run'], contains('dist/manifest.json'));
   });
 }

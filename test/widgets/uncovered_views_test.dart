@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/app_localizations.dart';
+import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/exception.dart';
 import 'package:fl_clash/common/l10n_labels.dart';
 import 'package:fl_clash/common/request.dart';
@@ -255,6 +256,11 @@ void main() {
 
     expect(find.byType(AboutView), findsOneWidget);
     expect(find.text('Telegram'), findsOneWidget);
+    if (!appUpdatesEnabled) {
+      expect(find.text(currentAppLocalizations.checkUpdate), findsNothing);
+      expect(find.byType(ConfigToggleItem), findsNothing);
+      expect(find.byType(ConfigOptionsItem<UpdateChannel>), findsNothing);
+    }
     final hero = find.byWidgetPredicate(
       (widget) => widget.runtimeType.toString() == '_AboutHero',
     );
@@ -338,7 +344,7 @@ void main() {
     expect(container.read(appSettingProvider).updateChannel, UpdateChannel.pre);
     expect(find.text(l10n.updateChannelPre), findsOneWidget);
     expect(tester.takeException(), null);
-  });
+  }, skip: !appUpdatesEnabled);
 
   testWidgets('about view shows progress while checking for updates', (
     tester,
@@ -382,7 +388,7 @@ void main() {
     expect(tester.widget<LoadingBar>(find.byType(LoadingBar)).active, isFalse);
     expect(find.text('The app is already up to date'), findsOneWidget);
     expect(tester.takeException(), null);
-  });
+  }, skip: !appUpdatesEnabled);
 
   testWidgets('scripts view lists scripts and offers the add menu', (
     tester,

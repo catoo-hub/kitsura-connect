@@ -79,6 +79,9 @@ class App extends AppIconSource {
     );
   }
 
+  Future<String?> getDeviceId() =>
+      methodChannel.invokeMethod<String>('getDeviceId');
+
   Future<bool?> moveTaskToBack() async {
     return methodChannel.invokeMethod<bool>('moveTaskToBack');
   }

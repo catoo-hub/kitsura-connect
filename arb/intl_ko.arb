@@ -1235,5 +1235,22 @@
   "selectHttpRequestHint": "요청, 응답, 소요 시간이 여기에 표시됩니다",
   "httpConditionShows": "요청 {count}개로 좁혀집니다",
   "httpConditionValuesIn": "현재 요청의 {field}",
-  "httpConditionTip": "같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다."
+  "httpConditionTip": "같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.",
+  "connectAction": "연결",
+  "connectDisconnect": "연결 해제",
+  "connectOptimalLocation": "최적 위치",
+  "connectServer": "VPN 서버",
+  "connectImportSubscription": "구독 추가",
+  "connectImportHint": "연결하려면 Kitsura 구독을 추가하세요.",
+  "connectExitCountry": "출구 국가: {country}",
+  "copyDiagnosticLogs": "로그 복사",
+  "diagnosticNextStep": "다시 시도하세요. 계속 실패하면 로그를 복사하여 지원팀에 보내세요.",
+  "tlsFragmentDescription": "새 TCP 연결의 TLS ClientHello를 분할합니다. SNI 필터링에 도움이 될 수 있지만 연결 시간이 조금 늘어납니다. 기본적으로 꺼져 있으며 UDP에는 영향을 주지 않습니다.",
+  "tlsFragment": "TLS Fragment",
+  "fakeipDisableMapping": "Fake-IP 모드에서 DNS 매핑 비활성화",
+  "hwidUnavailable": "기기 ID를 가져오지 못했습니다. 앱을 다시 시작하거나 고객 지원에 문의하세요.",
+  "hwidDeviceLimitReached": "구독의 기기 수 제한에 도달했습니다. 내 계정에서 사용하지 않는 기기를 삭제하거나 고객 지원에 문의하세요.",
+  "hwidNotAccepted": "구독 서버가 기기의 HWID를 수락하지 않았습니다. 구독 링크를 확인하거나 고객 지원에 문의하세요.",
+  "subscriptionRedirectError": "구독 리디렉션을 안전하게 따라갈 수 없습니다. 최종 HTTPS 구독 링크를 사용하세요.",
+  "subscriptionRequiresHttps": "기기 ID를 보호하려면 HTTPS 구독 링크를 사용하세요."
 }

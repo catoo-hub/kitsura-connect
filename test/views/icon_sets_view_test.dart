@@ -171,7 +171,8 @@ void main() {
     await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Not a valid icon set'), findsOne);
+    expect(find.textContaining('Not a valid icon set'), findsOne);
+    expect(find.text(currentAppLocalizations.copyDiagnosticLogs), findsOne);
     expect(action.imported, isEmpty);
   });
 

@@ -124,7 +124,7 @@
 
   // tool/package.dart check parses these names from this file to hold each release to them.
   function assetName(release, id) {
-    return `FlClash-${release.version}-${id}`;
+    return `KitsuraConnect-${release.version}-${id}`;
   }
 
   function assetHref(release, name) {
@@ -374,7 +374,7 @@
               'p',
               {},
               el('a', {
-                href: 'https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD',
+                href: 'https://chen08209.github.io/KitsuraConnect-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD',
                 text: t('tipFdroidLink'),
               }),
             ),

@@ -1,4 +1,4 @@
-cask "flclash" do
+cask "kitsura-connect" do
   version "VERSION"
 
   on_macos do
@@ -7,10 +7,10 @@ cask "flclash" do
     sha256 arm:   "ARM_SHA256",
            intel: "AMD_SHA256"
 
-    url "https://github.com/chen08209/FlClash/releases/download/v#{version}/FlClash-#{version}-macos-#{arch}.dmg"
+    url "https://github.com/chen08209/FlClash/releases/download/v#{version}/KitsuraConnect-#{version}-macos-#{arch}.dmg"
   end
 
-  name "FlClash"
+  name "Kitsura Connect"
   desc "Multi-platform proxy client based on ClashMeta"
   homepage "https://github.com/chen08209/FlClash"
 
@@ -21,21 +21,21 @@ cask "flclash" do
 
   depends_on :macos
 
-  app "FlClash.app"
+  app "KitsuraConnect.app"
 
   postflight_steps do
     run "/usr/bin/xattr",
-        args:           ["-rd", "com.apple.quarantine", "{{appdir}}/FlClash.app"],
-        writable_paths: ["FlClash.app"],
+        args:           ["-rd", "com.apple.quarantine", "{{appdir}}/KitsuraConnect.app"],
+        writable_paths: ["KitsuraConnect.app"],
         writable_base:  :appdir
   end
 
-  uninstall quit: "com.follow.clash"
+  uninstall quit: "io.kitsura.connect"
 
   zap trash: [
-    "~/Library/Application Support/com.follow.clash",
-    "~/Library/Caches/com.follow.clash",
-    "~/Library/Preferences/com.follow.clash.plist",
-    "~/Library/Saved Application State/com.follow.clash.savedState",
+    "~/Library/Application Support/io.kitsura.connect",
+    "~/Library/Caches/io.kitsura.connect",
+    "~/Library/Preferences/io.kitsura.connect.plist",
+    "~/Library/Saved Application State/io.kitsura.connect.savedState",
   ]
 end

@@ -7529,6 +7529,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
+
+  /// No description provided for @connectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connectAction;
+
+  /// No description provided for @connectDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get connectDisconnect;
+
+  /// No description provided for @connectOptimalLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimal location'**
+  String get connectOptimalLocation;
+
+  /// No description provided for @connectServer.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN server'**
+  String get connectServer;
+
+  /// No description provided for @connectImportSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Import subscription'**
+  String get connectImportSubscription;
+
+  /// No description provided for @connectImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your Kitsura subscription to get connected.'**
+  String get connectImportHint;
+
+  /// No description provided for @connectExitCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit country: {country}'**
+  String connectExitCountry(Object country);
+
+  /// No description provided for @copyDiagnosticLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy logs'**
+  String get copyDiagnosticLogs;
+
+  /// No description provided for @diagnosticNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again. If it still fails, copy the logs and send them to support.'**
+  String get diagnosticNextStep;
+
+  /// No description provided for @tlsFragmentDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Splits TLS ClientHello on new TCP connections. May help with SNI filtering, with a small connection overhead. Off by default; UDP is unaffected.'**
+  String get tlsFragmentDescription;
+
+  /// No description provided for @tlsFragment.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS Fragment'**
+  String get tlsFragment;
+
+  /// No description provided for @fakeipDisableMapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable DNS mapping in Fake-IP mode'**
+  String get fakeipDisableMapping;
+
+  /// No description provided for @hwidUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get the device ID. Restart the app or contact support.'**
+  String get hwidUnavailable;
+
+  /// No description provided for @hwidDeviceLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription device limit has been reached. Remove an unused device in your account or contact support.'**
+  String get hwidDeviceLimitReached;
+
+  /// No description provided for @hwidNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription server did not accept the device HWID. Check the subscription link or contact support.'**
+  String get hwidNotAccepted;
+
+  /// No description provided for @subscriptionRedirectError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not safely follow the subscription redirect. Use the final HTTPS subscription link.'**
+  String get subscriptionRedirectError;
+
+  /// No description provided for @subscriptionRequiresHttps.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an HTTPS subscription link to protect your device ID.'**
+  String get subscriptionRequiresHttps;
 }
 
 class _AppLocalizationsDelegate

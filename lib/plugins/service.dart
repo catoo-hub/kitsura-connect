@@ -56,6 +56,9 @@ class Service {
     methodChannel = const MethodChannel('$packageName/service');
     methodChannel.setMethodCallHandler((call) async {
       switch (call.method) {
+        case 'log':
+          commonPrint.log(call.arguments as String, logLevel: LogLevel.error);
+          break;
         case 'event':
           final methodCall = CoreMethodCall.fromJson(
             Map<String, Object?>.from(

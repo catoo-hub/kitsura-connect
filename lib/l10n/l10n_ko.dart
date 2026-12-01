@@ -4161,4 +4161,61 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get httpConditionTip =>
       '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
+
+  @override
+  String get connectAction => '연결';
+
+  @override
+  String get connectDisconnect => '연결 해제';
+
+  @override
+  String get connectOptimalLocation => '최적 위치';
+
+  @override
+  String get connectServer => 'VPN 서버';
+
+  @override
+  String get connectImportSubscription => '구독 추가';
+
+  @override
+  String get connectImportHint => '연결하려면 Kitsura 구독을 추가하세요.';
+
+  @override
+  String connectExitCountry(Object country) {
+    return '출구 국가: $country';
+  }
+
+  @override
+  String get copyDiagnosticLogs => '로그 복사';
+
+  @override
+  String get diagnosticNextStep => '다시 시도하세요. 계속 실패하면 로그를 복사하여 지원팀에 보내세요.';
+
+  @override
+  String get tlsFragmentDescription =>
+      '새 TCP 연결의 TLS ClientHello를 분할합니다. SNI 필터링에 도움이 될 수 있지만 연결 시간이 조금 늘어납니다. 기본적으로 꺼져 있으며 UDP에는 영향을 주지 않습니다.';
+
+  @override
+  String get tlsFragment => 'TLS Fragment';
+
+  @override
+  String get fakeipDisableMapping => 'Fake-IP 모드에서 DNS 매핑 비활성화';
+
+  @override
+  String get hwidUnavailable => '기기 ID를 가져오지 못했습니다. 앱을 다시 시작하거나 고객 지원에 문의하세요.';
+
+  @override
+  String get hwidDeviceLimitReached =>
+      '구독의 기기 수 제한에 도달했습니다. 내 계정에서 사용하지 않는 기기를 삭제하거나 고객 지원에 문의하세요.';
+
+  @override
+  String get hwidNotAccepted =>
+      '구독 서버가 기기의 HWID를 수락하지 않았습니다. 구독 링크를 확인하거나 고객 지원에 문의하세요.';
+
+  @override
+  String get subscriptionRedirectError =>
+      '구독 리디렉션을 안전하게 따라갈 수 없습니다. 최종 HTTPS 구독 링크를 사용하세요.';
+
+  @override
+  String get subscriptionRequiresHttps => '기기 ID를 보호하려면 HTTPS 구독 링크를 사용하세요.';
 }

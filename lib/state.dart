@@ -119,12 +119,16 @@ class GlobalState {
       );
       final message = userFacingErrorMessage(e, currentAppLocalizations);
       if (silence) {
-        dialogs.showBanner(message, level: BannerLevel.error);
+        dialogs.showBanner(
+          message,
+          level: BannerLevel.error,
+          onTap: () => unawaited(dialogs.showError(error: e, title: title)),
+        );
       } else {
         unawaited(
-          dialogs.showAlert(
+          dialogs.showError(
             title: title ?? currentAppLocalizations.tip,
-            message: TextSpan(text: message),
+            error: e,
           ),
         );
       }
