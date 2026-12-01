@@ -47,6 +47,7 @@ func clearRoute() {
 	currentRoute.epoch = 0
 	currentRoute.version = 0
 	currentRoute.running = false
+	currentRoute.tunReady = false
 	currentRoute.picks = nil
 	currentRoute.providerVersions = nil
 	currentRoute.ruleSets = nil

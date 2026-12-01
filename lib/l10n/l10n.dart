@@ -7631,6 +7631,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use an HTTPS subscription link to protect your device ID.'**
   String get subscriptionRequiresHttps;
+
+  /// No description provided for @connectionProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Block internet if VPN fails'**
+  String get connectionProtection;
+
+  /// No description provided for @connectionProtectionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You can turn this off while keeping VPN and TUN enabled. Disconnect restores your normal connection.'**
+  String get connectionProtectionDescription;
+
+  /// No description provided for @protectionRequiresTun.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on TUN first. Protection if the VPN drops does not work without it.'**
+  String get protectionRequiresTun;
+
+  /// No description provided for @protectionRequiresHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Protection if the VPN drops requires the Kitsura system service. Reinstall the app with administrator permission.'**
+  String get protectionRequiresHelper;
+
+  /// No description provided for @protectionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection protection is unavailable. The connection was not started.'**
+  String get protectionUnavailable;
+
+  /// No description provided for @protectionBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet access is blocked because the VPN is unavailable. Reconnect or unblock internet access.'**
+  String get protectionBlocked;
+
+  /// No description provided for @unblockInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock internet access'**
+  String get unblockInternet;
+
+  /// No description provided for @directConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No VPN'**
+  String get directConnection;
+
+  /// No description provided for @directConnectionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct connection. Websites can see your normal IP address.'**
+  String get directConnectionDescription;
+
+  /// No description provided for @tunModeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Route device connections through Kitsura, including apps that do not use the system proxy.'**
+  String get tunModeDesc;
 }
 
 class _AppLocalizationsDelegate

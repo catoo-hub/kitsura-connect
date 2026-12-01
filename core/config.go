@@ -2,6 +2,7 @@ package core
 
 import (
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -20,6 +21,7 @@ import (
 	"github.com/metacubex/mihomo/hub"
 	"github.com/metacubex/mihomo/hub/executor"
 	"github.com/metacubex/mihomo/hub/route"
+	"github.com/metacubex/mihomo/listener"
 	authStore "github.com/metacubex/mihomo/listener/auth"
 	LC "github.com/metacubex/mihomo/listener/config"
 	"github.com/metacubex/mihomo/log"
@@ -130,6 +132,9 @@ func runningConfigPath() string {
 
 func loadSetupConfig(params *SetupParams) (*config.Config, error) {
 	path := runningConfigPath()
+	if params.ProtectConnection {
+		return loadProtectedConfig(params, path)
+	}
 	if params.Base != nil {
 		return loadConfigWithBase(params.Base, path)
 	}
@@ -142,8 +147,25 @@ func applyConfig(params *SetupParams) error {
 	defer configMu.Unlock()
 
 	applyOptions(params.Options)
+	wasProtected := connectionProtected.Load()
+	if params.ProtectConnection {
+		connectionProtected.Store(true)
+		protectedDirectAllowed.Store(false)
+		invalidateDirectConnections()
+		handleCloseConnections()
+	}
 	cfg, err := loadSetupConfig(params)
 	if err != nil {
+		if params.ProtectConnection || wasProtected {
+			protectedDirectAllowed.Store(false)
+			invalidateDirectConnections()
+			handleCloseConnections()
+			setRunning(false)
+			tunReady.Store(false)
+			listener.StopListener()
+			bumpRouteEpoch()
+			return &MethodError{Code: "config_rejected", Message: err.Error()}
+		}
 		// The fallback is what keeps the listeners serving while the host
 		// reports the error, but it applies a config with no proxies in it.
 		// From the UI that is indistinguishable from a subscription that went
@@ -161,15 +183,28 @@ func applyConfig(params *SetupParams) error {
 	}
 
 	currentConfig = cfg
+	if wasProtected {
+		protectedDirectAllowed.Store(false)
+		invalidateDirectConnections()
+	}
 	hub.ApplyConfig(cfg)
+	connectionProtected.Store(params.ProtectConnection)
 	currentRuleTable.observe()
-	patchSelectGroup(params.SelectedMap)
-	updateListeners(cfg)
+	selected := maps.Clone(params.SelectedMap)
+	if params.ProtectConnection && !params.AllowDirect && selected[globalProxyName] == "DIRECT" {
+		delete(selected, globalProxyName)
+	}
+	patchSelectGroup(selected)
+	protectedDirectAllowed.Store(params.ProtectConnection && params.AllowDirect && selected[globalProxyName] == "DIRECT")
+	listenerErr := updateListeners(cfg)
 	// After the listeners: a probe sent while the TUN is rebuilt carries the
 	// older epoch, and its failure goes with it.
 	bumpRouteEpoch()
 	reconcileGeoUpdater()
 	scheduleLoadMemoryRelease()
+	if listenerErr != nil {
+		return listenerErr
+	}
 	if err != nil {
 		// The host tells this apart from a call that failed: the default config runs.
 		return &MethodError{Code: "config_rejected", Message: err.Error()}
@@ -183,6 +218,7 @@ func updateConfig(params *UpdateParams) error {
 	if currentConfig == nil {
 		return errConfigNotApplied
 	}
+	params = preserveProtection(params)
 
 	general := currentConfig.General
 	if params.MixedPort != nil {
@@ -235,7 +271,11 @@ func updateConfig(params *UpdateParams) error {
 		applyOptions(*params.Options)
 	}
 
-	updateListeners(currentConfig)
+	previousTunReady := tunReady.Load()
+	listenerErr := updateListeners(currentConfig)
+	if listenerErr != nil || previousTunReady != tunReady.Load() {
+		routeChange = routeReset
+	}
 	for geoType, link := range params.GeoXUrl {
 		setGeoResourceUrl(geoType, link)
 	}
@@ -243,7 +283,7 @@ func updateConfig(params *UpdateParams) error {
 	if routeChange != routeUnchanged {
 		changeRoute(routeChange)
 	}
-	return nil
+	return listenerErr
 }
 
 func applyOptions(options CoreOptions) {

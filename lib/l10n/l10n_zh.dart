@@ -4090,4 +4090,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get subscriptionRequiresHttps => '请使用 HTTPS 订阅链接以保护设备 ID。';
+
+  @override
+  String get connectionProtection => 'VPN 故障时阻止互联网访问';
+
+  @override
+  String get connectionProtectionDescription =>
+      '可以关闭此功能，同时保持 VPN 和 TUN 开启。点击“断开连接”可恢复正常连接。';
+
+  @override
+  String get protectionRequiresTun => '请先开启 TUN。未开启时断线保护不生效。';
+
+  @override
+  String get protectionRequiresHelper => '断线保护需要 Kitsura 系统服务。请以管理员权限重新安装应用。';
+
+  @override
+  String get protectionUnavailable => '连接保护不可用，未启动连接。';
+
+  @override
+  String get protectionBlocked => 'VPN 不可用，互联网访问已被阻止。请重新连接或解除阻止。';
+
+  @override
+  String get unblockInternet => '恢复互联网访问';
+
+  @override
+  String get directConnection => '未使用 VPN';
+
+  @override
+  String get directConnectionDescription => '直接连接。网站可以看到您的真实 IP 地址。';
+
+  @override
+  String get tunModeDesc => '通过 Kitsura 转发设备连接，包括不使用系统代理的应用。';
 }

@@ -21,12 +21,10 @@ class OutboundIpProbe extends _$OutboundIpProbe
     String target,
     RouteState route,
   ) async {
-    final proxyName = target == routedOutbound && !route.proxied
-        ? directOutbound
-        : target;
+    if (target == routedOutbound && !route.proxied) return const {};
     final result = await lookupOutboundIp(
       ref.read(coreHandlerProvider),
-      proxyName,
+      target,
     );
     final value = parseOutboundIp(result);
     final exit = result.chains.firstOrNull;

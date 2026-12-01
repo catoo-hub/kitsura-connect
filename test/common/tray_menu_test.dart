@@ -9,6 +9,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
+import 'package:fl_clash/providers/connection_protection.dart';
 import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/foundation.dart';
@@ -125,7 +126,9 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     host = FakeTrayHost();
     tray = AppTray.forPlatform(isMacOS: true, isWindows: false);
-    container = ProviderContainer();
+    container = ProviderContainer(
+      overrides: [connectionProtectionEnabledProvider.overrideWithValue(false)],
+    );
     Tray.instance.resetForTesting(host);
   });
 
@@ -392,6 +395,20 @@ void main() {
     setUp(() {
       windows = AppTray.forPlatform(isMacOS: false, isWindows: true);
     });
+
+    test(
+      'protection leaves explicit Direct selection to the location picker',
+      () async {
+        container.updateOverrides([
+          connectionProtectionEnabledProvider.overrideWithValue(true),
+        ]);
+        await update(_trayState(), on: windows);
+        final labels = _items(showCall()).map((item) => item['label']);
+        for (final mode in Mode.values) {
+          expect(labels, isNot(contains(mode.label)));
+        }
+      },
+    );
 
     test('gets a plain icon, no group submenus and no speed toggle', () async {
       await update(

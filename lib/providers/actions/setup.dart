@@ -23,12 +23,14 @@ class _RunRequest {
   /// Adopts a run the Android service has, config and groups alike.
   final bool resume;
   final DateTime? previousStartTime;
+  final bool manualDisconnect;
 
   const _RunRequest({
     required this.running,
     required this.initialize,
     required this.resume,
     required this.previousStartTime,
+    this.manualDisconnect = false,
   });
 }
 
@@ -79,6 +81,8 @@ class SetupAction extends _$SetupAction {
   SetupParams get _setupParams => SetupParams(
     selectedMap: ref.read(selectedMapProvider),
     options: ref.read(coreOptionsProvider),
+    protectConnection: ref.read(connectionProtectionEnabledProvider),
+    allowDirect: ref.read(networkSettingProvider).directLocation,
   );
 
   // The selection reaches the Core through changeProxy, not through an apply.
@@ -184,6 +188,13 @@ class SetupAction extends _$SetupAction {
   }
 
   Future<void> _restoreStatus() async {
+    if (system.isWindows && !ref.read(safeModeProvider)) {
+      try {
+        await refreshConnectionGuard();
+      } catch (error) {
+        commonPrint.log('Connection protection status: ${compactError(error)}');
+      }
+    }
     final startTime = await serviceStartTime();
     final running = startTime?.isBeforeNow ?? false;
     final digest = running ? await preferences.getAppliedConfigMd5() : null;
@@ -225,16 +236,52 @@ class SetupAction extends _$SetupAction {
     return _run(running, initialize: running && initialize);
   }
 
+  Future<void> refreshConnectionGuard() async {
+    final status = await _core.connectionGuardStatus();
+    ref.read(connectionGuardProvider.notifier).update(status);
+  }
+
+  Future<void> _prepareConnectionGuard() async {
+    final status = await _core.prepareConnectionGuard();
+    ref.read(connectionGuardProvider.notifier).update(status);
+    if (!status.armed) {
+      throw MessageException(currentAppLocalizations.protectionUnavailable);
+    }
+  }
+
+  Future<void> _refreshReadyConnectionGuard() async {
+    final status = await _core.refreshConnectionGuard();
+    ref.read(connectionGuardProvider.notifier).update(status);
+    if (!status.armed || !status.interfaceReady) {
+      throw MessageException(currentAppLocalizations.protectionUnavailable);
+    }
+  }
+
+  Future<bool> disconnect() =>
+      _run(false, initialize: false, manualDisconnect: true);
+
+  Future<void> prepareExit() async {
+    _latestRunRequest = null;
+    _resumeOnRestart = false;
+    _setLocalRunning(false);
+    if (system.isWindows && !ref.read(safeModeProvider)) {
+      final status = await _core.releaseConnectionGuard();
+      ref.read(connectionGuardProvider.notifier).update(status);
+    }
+  }
+
   Future<bool> _run(
     bool running, {
     required bool initialize,
     bool resume = false,
+    bool manualDisconnect = false,
   }) {
     final request = _RunRequest(
       running: running,
       initialize: initialize,
       resume: resume,
       previousStartTime: _startTime,
+      manualDisconnect: manualDisconnect,
     );
     _latestRunRequest = request;
     _resumeOnRestart = false;
@@ -248,7 +295,16 @@ class SetupAction extends _$SetupAction {
   }
 
   Future<bool> _start(_RunRequest request) async {
-    if (request.initialize) {
+    try {
+      if (!await requestAdmin(ref.read(patchClashConfigProvider).tun.enable)) {
+        return await _restartCoreAfterAuthorization();
+      }
+    } catch (_) {
+      _rollbackRunning(request);
+      rethrow;
+    }
+    if (!_isCurrent(request)) return true;
+    if (request.initialize || ref.read(connectionProtectionEnabledProvider)) {
       var applied = false;
       try {
         applied = await applyProfile(
@@ -298,10 +354,18 @@ class SetupAction extends _$SetupAction {
       await _setCoreRunning(request);
     } catch (error, stackTrace) {
       if (!_isUnanswered(error)) {
-        _rollbackRunning(request);
+        if (!request.manualDisconnect) _rollbackRunning(request);
         rethrow;
       }
       unanswered = (error, stackTrace);
+    } finally {
+      if (request.manualDisconnect &&
+          _isCurrent(request) &&
+          system.isWindows &&
+          !ref.read(safeModeProvider)) {
+        final status = await _core.releaseConnectionGuard();
+        ref.read(connectionGuardProvider.notifier).update(status);
+      }
     }
     if (!_isCurrent(request)) {
       return true;
@@ -328,10 +392,30 @@ class SetupAction extends _$SetupAction {
   }
 
   Future<void> _setListening(bool running) async {
+    final request = _latestRunRequest;
+    bool superseded() => running && (request == null || !_isCurrent(request));
     final vpnOptions = await ref.read(vpnOptionsProvider.future);
+    if (superseded()) return;
     try {
+      if (running && ref.read(connectionProtectionEnabledProvider)) {
+        await _prepareConnectionGuard();
+      }
+      if (superseded()) return;
       await setCoreRunning(running);
+      if (superseded()) return;
+      if (running && ref.read(connectionProtectionEnabledProvider)) {
+        await _refreshReadyConnectionGuard();
+      }
     } catch (error) {
+      if (running && ref.read(connectionProtectionEnabledProvider)) {
+        try {
+          await refreshConnectionGuard();
+        } catch (statusError) {
+          commonPrint.log(
+            'Connection protection status: ${compactError(statusError)}',
+          );
+        }
+      }
       if (_isUnanswered(error)) {
         ref.read(runningVpnOptionsProvider.notifier).value = null;
       }
@@ -399,6 +483,12 @@ class SetupAction extends _$SetupAction {
   @visibleForTesting
   Future<void> updateConfig() async {
     await globalState.safeRun(() async {
+      final protect = ref.read(connectionProtectionEnabledProvider);
+      if (protect != (_appliedInputs?.$4.protectConnection ?? false) ||
+          !protect && ref.read(connectionGuardProvider).armed) {
+        await applyProfile(force: true);
+        return;
+      }
       final patchConfig = ref.read(patchClashConfigProvider);
       final shouldContinueSetup = await requestAdmin(patchConfig.tun.enable);
       if (!shouldContinueSetup) {
@@ -412,6 +502,9 @@ class SetupAction extends _$SetupAction {
           options: ref.read(coreOptionsProvider),
         ),
       );
+      if (protect && ref.read(isStartProvider) && !ref.read(suspendProvider)) {
+        await _refreshReadyConnectionGuard();
+      }
     });
   }
 
@@ -443,6 +536,22 @@ class SetupAction extends _$SetupAction {
   }
 
   void changeMode(Mode mode) {
+    if (ref.read(connectionProtectionEnabledProvider)) {
+      if (mode == Mode.direct) {
+        ref
+            .read(proxiesActionProvider.notifier)
+            .changeProxyDebounce('GLOBAL', 'DIRECT');
+      } else if (mode == Mode.global) {
+        final group = ref.read(groupsProvider).getGroup('GLOBAL');
+        final target = group?.all.firstOrNull?.name;
+        if (target != null && target != 'DIRECT') {
+          ref
+              .read(proxiesActionProvider.notifier)
+              .changeProxyDebounce('GLOBAL', target);
+        }
+      }
+      return;
+    }
     ref
         .read(patchClashConfigProvider.notifier)
         .update((state) => state.copyWith(mode: mode));
@@ -755,6 +864,9 @@ class SetupAction extends _$SetupAction {
         ref.read(authorizedTunEnableProvider) ==
         TunAuthorizationState.authorized;
     return patchConfig.copyWith(
+      mode: ref.read(connectionProtectionEnabledProvider)
+          ? Mode.global
+          : patchConfig.mode,
       tun: patchConfig.tun.copyWith(
         enable: patchConfig.tun.enable && authorized,
       ),
@@ -771,7 +883,7 @@ class SetupAction extends _$SetupAction {
 
   @visibleForTesting
   Future<bool> requestAdmin(bool enableTun) async {
-    if (!enableTun || ref.read(safeModeProvider)) {
+    if (!system.isDesktop || !enableTun || ref.read(safeModeProvider)) {
       return true;
     }
     final authorizationState = ref.read(authorizedTunEnableProvider);
@@ -795,14 +907,7 @@ class SetupAction extends _$SetupAction {
         return true;
       case AuthorizeCode.error:
         authorizationNotifier.value = TunAuthorizationState.none;
-        ref
-            .read(patchClashConfigProvider.notifier)
-            .update((state) => state.copyWith.tun(enable: false));
-        dialogs.showBanner(
-          currentAppLocalizations.tunAuthorizationFailed,
-          level: BannerLevel.error,
-        );
-        return true;
+        throw MessageException(currentAppLocalizations.tunAuthorizationFailed);
     }
   }
 
@@ -868,7 +973,10 @@ class SetupAction extends _$SetupAction {
     };
     final yamlString = realProfile?.yaml ?? '';
     final yamlMd5 = realProfile?.md5 ?? '';
-    if (!profileFailed && yamlMd5 == globalState.lastConfigMd5 && !force) {
+    if (!profileFailed &&
+        yamlMd5 == globalState.lastConfigMd5 &&
+        !force &&
+        _appliedInputs?.$4 == _appliedParams) {
       _appliedInputs = inputs;
       globalState.lastConfigCounts = realProfile.counts;
       await preloadInvoke?.call();
@@ -908,10 +1016,41 @@ class SetupAction extends _$SetupAction {
             }
           }
           try {
+            final guarded = ref.read(connectionGuardProvider).armed;
+            final request = _latestRunRequest;
+            final retiringProtection =
+                guarded && !setupParams.protectConnection;
+            if (retiringProtection && ref.read(isStartProvider)) {
+              await _listenerScheduler.run(() => _setListening(false));
+            }
+            if ((setupParams.protectConnection || guarded) &&
+                ref.read(isStartProvider)) {
+              await _prepareConnectionGuard();
+            }
             await _core.setupConfig(
               params: setupParams,
               preloadInvoke: preloadInvoke,
             );
+            if (setupParams.protectConnection !=
+                ref.read(connectionProtectionEnabledProvider)) {
+              applyProfileDebounce(force: true, silence: true);
+            } else if (preloadInvoke == null &&
+                (guarded || setupParams.protectConnection) &&
+                request != null &&
+                request.running &&
+                _isCurrent(request)) {
+              await _setCoreRunning(request);
+            }
+            if (setupParams.protectConnection &&
+                ref.read(isStartProvider) &&
+                !ref.read(suspendProvider)) {
+              await _refreshReadyConnectionGuard();
+            } else if (!setupParams.protectConnection &&
+                !ref.read(connectionProtectionEnabledProvider) &&
+                ref.read(connectionGuardProvider).armed) {
+              final status = await _core.releaseConnectionGuard();
+              ref.read(connectionGuardProvider.notifier).update(status);
+            }
           } on CoreMethodException catch (error) {
             if (error.code != 'config_rejected') {
               rethrow;

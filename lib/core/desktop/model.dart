@@ -7,6 +7,20 @@ enum CoreLifecycleOutcome { applied, coalesced, superseded }
 
 enum DesktopCorePhase { idle, starting, running, stopping, failed, closed }
 
+final class ConnectionGuardState {
+  const ConnectionGuardState({
+    this.armed = false,
+    this.interfaceReady = false,
+    this.revision = 0,
+    this.sessionId,
+  });
+
+  final bool armed;
+  final bool interfaceReady;
+  final int revision;
+  final String? sessionId;
+}
+
 final class CoreLifecycleResult {
   final int revision;
   final CoreLifecycleOutcome outcome;

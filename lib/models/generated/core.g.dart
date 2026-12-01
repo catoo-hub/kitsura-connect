@@ -12,6 +12,8 @@ _SetupParams _$SetupParamsFromJson(Map<String, dynamic> json) => _SetupParams(
       : SetupBase.fromJson(json['base'] as Map<String, dynamic>),
   selectedMap: Map<String, String>.from(json['selected-map'] as Map),
   options: CoreOptions.fromJson(json['options'] as Map<String, dynamic>),
+  protectConnection: json['protect-connection'] as bool? ?? false,
+  allowDirect: json['allow-direct'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$SetupParamsToJson(_SetupParams instance) =>
@@ -19,6 +21,8 @@ Map<String, dynamic> _$SetupParamsToJson(_SetupParams instance) =>
       'base': ?instance.base,
       'selected-map': instance.selectedMap,
       'options': instance.options,
+      'protect-connection': instance.protectConnection,
+      'allow-direct': instance.allowDirect,
     };
 
 _CoreOptions _$CoreOptionsFromJson(Map<String, dynamic> json) => _CoreOptions(
@@ -666,6 +670,7 @@ _RouteSnapshot _$RouteSnapshotFromJson(Map<String, dynamic> json) =>
       coreEpoch: (json['core-epoch'] as num?)?.toInt() ?? 0,
       routeVersion: (json['route-version'] as num?)?.toInt() ?? 0,
       running: json['running'] as bool? ?? false,
+      tunReady: json['tun-ready'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$RouteSnapshotToJson(_RouteSnapshot instance) =>
@@ -673,6 +678,7 @@ Map<String, dynamic> _$RouteSnapshotToJson(_RouteSnapshot instance) =>
       'core-epoch': instance.coreEpoch,
       'route-version': instance.routeVersion,
       'running': instance.running,
+      'tun-ready': instance.tunReady,
     };
 
 _RouteHit _$RouteHitFromJson(Map<String, dynamic> json) => _RouteHit(

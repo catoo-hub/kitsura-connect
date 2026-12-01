@@ -48,4 +48,4 @@ final class ConnectGroupProvider
   }
 }
 
-String _$connectGroupHash() => r'b2d4219fc7748fe8f9c914fafc6fb991d5a3e756';
+String _$connectGroupHash() => r'0f98279b05f9d032a3c33025de2ecd19223fff77';

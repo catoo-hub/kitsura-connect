@@ -4346,4 +4346,41 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get subscriptionRequiresHttps =>
       'Для защиты ID устройства используйте HTTPS-ссылку подписки.';
+
+  @override
+  String get connectionProtection => 'Блокировать интернет при сбое VPN';
+
+  @override
+  String get connectionProtectionDescription =>
+      'Можно отключить блокировку, сохранив VPN и TUN. Кнопка «Отключить» возвращает обычное соединение.';
+
+  @override
+  String get protectionRequiresTun =>
+      'Сначала включите TUN. Без него защита при обрыве не действует.';
+
+  @override
+  String get protectionRequiresHelper =>
+      'Для защиты при обрыве нужен системный сервис Kitsura. Переустановите приложение с правами администратора.';
+
+  @override
+  String get protectionUnavailable =>
+      'Защита соединения недоступна. Подключение не запущено.';
+
+  @override
+  String get protectionBlocked =>
+      'Интернет заблокирован: VPN недоступен. Подключитесь снова или разблокируйте интернет.';
+
+  @override
+  String get unblockInternet => 'Разблокировать интернет';
+
+  @override
+  String get directConnection => 'Без VPN';
+
+  @override
+  String get directConnectionDescription =>
+      'Прямое подключение. Сайтам виден ваш обычный IP-адрес.';
+
+  @override
+  String get tunModeDesc =>
+      'Направлять подключения устройства через Kitsura, включая приложения без поддержки системного прокси.';
 }

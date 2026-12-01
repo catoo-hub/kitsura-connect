@@ -4349,4 +4349,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get subscriptionRequiresHttps =>
       'Use an HTTPS subscription link to protect your device ID.';
+
+  @override
+  String get connectionProtection => 'Block internet if VPN fails';
+
+  @override
+  String get connectionProtectionDescription =>
+      'You can turn this off while keeping VPN and TUN enabled. Disconnect restores your normal connection.';
+
+  @override
+  String get protectionRequiresTun =>
+      'Turn on TUN first. Protection if the VPN drops does not work without it.';
+
+  @override
+  String get protectionRequiresHelper =>
+      'Protection if the VPN drops requires the Kitsura system service. Reinstall the app with administrator permission.';
+
+  @override
+  String get protectionUnavailable =>
+      'Connection protection is unavailable. The connection was not started.';
+
+  @override
+  String get protectionBlocked =>
+      'Internet access is blocked because the VPN is unavailable. Reconnect or unblock internet access.';
+
+  @override
+  String get unblockInternet => 'Unblock internet access';
+
+  @override
+  String get directConnection => 'No VPN';
+
+  @override
+  String get directConnectionDescription =>
+      'Direct connection. Websites can see your normal IP address.';
+
+  @override
+  String get tunModeDesc =>
+      'Route device connections through Kitsura, including apps that do not use the system proxy.';
 }

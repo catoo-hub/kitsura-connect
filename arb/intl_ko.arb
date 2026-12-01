@@ -1252,5 +1252,15 @@
   "hwidDeviceLimitReached": "구독의 기기 수 제한에 도달했습니다. 내 계정에서 사용하지 않는 기기를 삭제하거나 고객 지원에 문의하세요.",
   "hwidNotAccepted": "구독 서버가 기기의 HWID를 수락하지 않았습니다. 구독 링크를 확인하거나 고객 지원에 문의하세요.",
   "subscriptionRedirectError": "구독 리디렉션을 안전하게 따라갈 수 없습니다. 최종 HTTPS 구독 링크를 사용하세요.",
-  "subscriptionRequiresHttps": "기기 ID를 보호하려면 HTTPS 구독 링크를 사용하세요."
+  "subscriptionRequiresHttps": "기기 ID를 보호하려면 HTTPS 구독 링크를 사용하세요.",
+  "connectionProtection": "VPN 오류 시 인터넷 차단",
+  "connectionProtectionDescription": "VPN과 TUN을 켜 둔 채로 이 기능을 끌 수 있습니다. 연결 해제를 누르면 일반 연결로 돌아갑니다.",
+  "protectionRequiresTun": "먼저 TUN을 켜세요. TUN이 꺼져 있으면 끊김 보호가 작동하지 않습니다.",
+  "protectionRequiresHelper": "끊김 보호에는 Kitsura 시스템 서비스가 필요합니다. 관리자 권한으로 앱을 다시 설치하세요.",
+  "protectionUnavailable": "연결 보호를 사용할 수 없어 연결을 시작하지 않았습니다.",
+  "protectionBlocked": "VPN을 사용할 수 없어 인터넷이 차단되었습니다. 다시 연결하거나 인터넷 차단을 해제하세요.",
+  "unblockInternet": "인터넷 차단 해제",
+  "directConnection": "VPN 없음",
+  "directConnectionDescription": "직접 연결입니다. 웹사이트에 일반 IP 주소가 표시됩니다.",
+  "tunModeDesc": "시스템 프록시를 사용하지 않는 앱을 포함하여 기기의 연결을 Kitsura를 통해 전달합니다."
 }

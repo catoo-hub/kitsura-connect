@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:rust_api/rust_api.dart' as rust_api;
 
 import 'core_manifest.dart';
+import 'model.dart';
 
 enum HelperReadiness { ready, notReady, manifestMissing }
 
@@ -254,6 +255,68 @@ final class HelperClient {
   /// Covers the Helper's graceful-exit wait plus its forced kill, so a Core
   /// slow to tear down its TUN reports as stopped rather than as a transport error.
   static const stopTimeout = Duration(seconds: 6);
+
+  Future<ConnectionGuardState> guardStatus() async {
+    try {
+      final response = await _dio.get<Object?>(
+        '$baseUrl/guard/status',
+        options: _options(ResponseType.json),
+      );
+      return _guardState(_responseMap(response, operation: 'guard/status'));
+    } on DioException catch (error) {
+      throw _mapDioException(error, operation: 'guard/status');
+    }
+  }
+
+  Future<ConnectionGuardState> updateGuard(
+    String action, {
+    required String? sessionId,
+    required int expectedRevision,
+  }) async {
+    if (!const ['arm', 'refresh', 'disarm'].contains(action) ||
+        expectedRevision < 0 ||
+        (action != 'disarm' && sessionId == null)) {
+      throw ArgumentError('Invalid connection guard request');
+    }
+    if (sessionId != null) _validateSessionId(sessionId);
+    try {
+      final response = await _dio.post<Object?>(
+        '$baseUrl/guard/$action',
+        data: {'sessionId': sessionId, 'expectedRevision': expectedRevision},
+        options: _options(ResponseType.json, receiveTimeout: startTimeout),
+      );
+      return _guardState(_responseMap(response, operation: 'guard/$action'));
+    } on DioException catch (error) {
+      throw _mapDioException(error, operation: 'guard/$action');
+    }
+  }
+
+  ConnectionGuardState _guardState(Map<String, dynamic> data) {
+    final armed = data['armed'];
+    final ready = data['interfaceReady'];
+    final revision = data['revision'];
+    final sessionId = data['sessionId'];
+    if (armed is! bool ||
+        ready is! bool ||
+        revision is! int ||
+        revision < 0 ||
+        (sessionId != null &&
+            (sessionId is! String ||
+                !RegExp(r'^[0-9a-f]{32}$').hasMatch(sessionId))) ||
+        (armed != (sessionId != null)) ||
+        (ready && !armed)) {
+      throw const HelperException(
+        code: 'invalidResponse',
+        message: 'Helper returned an invalid connection guard state',
+      );
+    }
+    return ConnectionGuardState(
+      armed: armed,
+      interfaceReady: ready,
+      revision: revision,
+      sessionId: sessionId as String?,
+    );
+  }
 
   Future<HelperStartResponse> start({
     required String address,

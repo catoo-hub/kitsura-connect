@@ -25,7 +25,7 @@ const helperPortValue = 'Port';
 const helperSocketPath = '/run/kitsura-connect/helper.sock';
 const helperUnitPath = '/etc/systemd/system/kitsura-connect-helper.service';
 const helperProtocolVersionHeader = 'x-flclash-helper-protocol';
-final helperProtocolVersion = Platform.isWindows ? '8' : '6';
+final helperProtocolVersion = Platform.isWindows ? '9' : '6';
 const maxTextScale = 1.4;
 const minTextScale = 0.8;
 

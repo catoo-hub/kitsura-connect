@@ -4142,4 +4142,37 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get subscriptionRequiresHttps =>
       'デバイス ID を保護するため、HTTPS のサブスクリプションリンクを使用してください。';
+
+  @override
+  String get connectionProtection => 'VPN 障害時にインターネットを遮断';
+
+  @override
+  String get connectionProtectionDescription =>
+      'VPN と TUN を有効にしたまま、この機能をオフにできます。「切断」で通常の接続に戻ります。';
+
+  @override
+  String get protectionRequiresTun => '先に TUN を有効にしてください。無効の場合、切断時の保護は動作しません。';
+
+  @override
+  String get protectionRequiresHelper =>
+      '切断時の保護には Kitsura システムサービスが必要です。管理者権限でアプリを再インストールしてください。';
+
+  @override
+  String get protectionUnavailable => '接続保護を利用できないため、接続を開始しませんでした。';
+
+  @override
+  String get protectionBlocked =>
+      'VPN を利用できないため、インターネット接続を遮断しています。再接続するか、遮断を解除してください。';
+
+  @override
+  String get unblockInternet => 'インターネット接続の遮断を解除';
+
+  @override
+  String get directConnection => 'VPN なし';
+
+  @override
+  String get directConnectionDescription => '直接接続です。ウェブサイトに通常の IP アドレスが公開されます。';
+
+  @override
+  String get tunModeDesc => 'システムプロキシを使わないアプリも含め、端末の接続を Kitsura 経由にします。';
 }

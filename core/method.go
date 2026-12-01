@@ -230,7 +230,7 @@ var methodHandlers = map[CoreMethod]methodHandler{
 
 	logStartMethod:      action(handleStartLog),
 	logStopMethod:       action(handleStopLog),
-	listenerStartMethod: action(handleStartListener),
+	listenerStartMethod: fallibleWithoutArguments(func() (any, error) { return nil, handleStartListener() }),
 	listenerStopMethod:  action(handleStopListener),
 	routeWatchMethod:    watchRouteHandler,
 	routeCheckMethod:    withArguments(handleCheckRoutes),

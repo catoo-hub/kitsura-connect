@@ -271,6 +271,35 @@ void main() {
   });
 
   group('proxy methods', () {
+    test('protected setup must succeed before opening listeners', () async {
+      const params = SetupParams(
+        selectedMap: {},
+        options: CoreOptions(testUrl: ''),
+        protectConnection: true,
+      );
+      final gate = Completer<void>();
+      var started = false;
+      when(() => mock.setupConfig(params)).thenAnswer((_) => gate.future);
+      final setup = controller.setupConfig(
+        params: params,
+        preloadInvoke: () async {
+          started = true;
+        },
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(started, isFalse);
+      gate.completeError(StateError('invalid profile'));
+      await expectLater(setup, throwsStateError);
+      expect(started, isFalse);
+      when(() => mock.setupConfig(params)).thenAnswer((_) async {});
+      await controller.setupConfig(
+        params: params,
+        preloadInvoke: () async {
+          started = true;
+        },
+      );
+      expect(started, isTrue);
+    });
     test('changeProxy delegates to interface', () async {
       const params = ChangeProxyParams(groupName: 'G1', proxyName: 'P1');
       const result = ChangeProxyResult(changed: true);

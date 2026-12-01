@@ -271,6 +271,7 @@ where
     S: FnOnce() -> anyhow::Result<()>,
 {
     ensure_core_sha256_configured()?;
+    super::hub::initialize_network_guard(owner_sid.clone())?;
 
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
         .await

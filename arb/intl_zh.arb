@@ -1252,5 +1252,15 @@
   "hwidDeviceLimitReached": "已达到订阅的设备数量上限。请在个人中心删除不再使用的设备，或联系支持。",
   "hwidNotAccepted": "订阅服务器未接受设备的 HWID。请检查订阅链接或联系支持。",
   "subscriptionRedirectError": "无法安全地跟随订阅重定向。请使用最终的 HTTPS 订阅链接。",
-  "subscriptionRequiresHttps": "请使用 HTTPS 订阅链接以保护设备 ID。"
+  "subscriptionRequiresHttps": "请使用 HTTPS 订阅链接以保护设备 ID。",
+  "connectionProtection": "VPN 故障时阻止互联网访问",
+  "connectionProtectionDescription": "可以关闭此功能，同时保持 VPN 和 TUN 开启。点击“断开连接”可恢复正常连接。",
+  "protectionRequiresTun": "请先开启 TUN。未开启时断线保护不生效。",
+  "protectionRequiresHelper": "断线保护需要 Kitsura 系统服务。请以管理员权限重新安装应用。",
+  "protectionUnavailable": "连接保护不可用，未启动连接。",
+  "protectionBlocked": "VPN 不可用，互联网访问已被阻止。请重新连接或解除阻止。",
+  "unblockInternet": "恢复互联网访问",
+  "directConnection": "未使用 VPN",
+  "directConnectionDescription": "直接连接。网站可以看到您的真实 IP 地址。",
+  "tunModeDesc": "通过 Kitsura 转发设备连接，包括不使用系统代理的应用。"
 }

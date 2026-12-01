@@ -6,7 +6,11 @@ void main() {
 }
 
 void applyCorePatches(Directory root) {
-  for (final name in ['mihomo-alpha.patch', 'tls-fragment-hook.patch']) {
+  for (final name in [
+    'mihomo-alpha.patch',
+    'tls-fragment-hook.patch',
+    'protected-connection.patch',
+  ]) {
     _applyCorePatch(root, name);
   }
 }

@@ -12,6 +12,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/connection_protection.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/state.dart';
@@ -30,6 +31,13 @@ import '../helpers/preferences.dart';
 import '../helpers/test_profiles.dart';
 
 class _MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
+
+final _legacyNetworkOverrides = [
+  patchClashConfigProvider.overrideWithBuild(
+    (_, _) => const PatchClashConfig(tun: Tun(enable: false)),
+  ),
+  connectionProtectionEnabledProvider.overrideWithValue(false),
+];
 
 // checkAndUpdateAndCopy checks the file system before it refreshes, so its
 // failure tests need appPath to resolve to a real, writable directory.
@@ -95,6 +103,9 @@ class TestSetupAction extends SetupAction {
   @override
   Future<DateTime?> serviceStartTime() =>
       serviceRead?.future ?? Future.value(serviceStart);
+
+  @override
+  Future<void> refreshConnectionGuard() async {}
 
   @override
   Duration get minApplyDebounce => const Duration(milliseconds: 100);
@@ -182,6 +193,7 @@ void main() {
     action = TestSetupAction();
     container = ProviderContainer(
       overrides: [
+        ..._legacyNetworkOverrides,
         profilesProvider.overrideWith(TestProfiles.new),
         setupActionProvider.overrideWith(() => action),
         commonActionProvider.overrideWith(TestCommonAction.new),
@@ -230,6 +242,7 @@ void main() {
       final scopedAction = TestSetupAction();
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(TestProfiles.new),
           setupActionProvider.overrideWith(() => scopedAction),
           commonActionProvider.overrideWith(TestCommonAction.new),
@@ -419,6 +432,7 @@ void main() {
     SetupAction buildScoped() {
       scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(TestProfiles.new),
           setupActionProvider.overrideWith(TestSetupAction.new),
           commonActionProvider.overrideWith(TestCommonAction.new),
@@ -548,6 +562,7 @@ void main() {
       action = TestSetupAction();
       container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(TestProfiles.new),
           setupActionProvider.overrideWith(() => action),
           commonActionProvider.overrideWith(TestCommonAction.new),
@@ -569,6 +584,7 @@ void main() {
       action = TestSetupAction();
       container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(TestProfiles.new),
           setupActionProvider.overrideWith(() => action),
           commonActionProvider.overrideWith(TestCommonAction.new),
@@ -613,6 +629,7 @@ void main() {
       action = TestSetupAction();
       container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(TestProfiles.new),
           setupActionProvider.overrideWith(() => action),
           commonActionProvider.overrideWith(TestCommonAction.new),
@@ -719,7 +736,9 @@ void main() {
         action.unansweredCoreCalls.add(true);
 
         final starting = notifier.setRunning(true);
-        await Future<void>.delayed(Duration.zero);
+        while (action.pendingCoreCalls.isEmpty) {
+          await Future<void>.delayed(Duration.zero);
+        }
         final stopping = notifier.setRunning(false);
         await Future<void>.delayed(Duration.zero);
 
@@ -822,6 +841,7 @@ void main() {
         final setup = container.read(setupActionProvider.notifier);
         final gate = action.profileGate = Completer<void>();
         final starting = setup.setRunning(true, initialize: true);
+        await pumpEventQueue();
         expect(action.applyProfileCalls, 1);
 
         var ready = false;
@@ -923,6 +943,7 @@ void main() {
       final scopedAction = TestSetupAction();
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(TestProfiles.new),
           setupActionProvider.overrideWith(() => scopedAction),
           safeModeProvider.overrideWithValue(true),
@@ -971,26 +992,31 @@ void main() {
       );
     });
 
-    test('a failed authorization turns tun off and asks again on the next '
-        'enable', () async {
-      loadAppLocalizations(const Locale('en'));
-      container
-          .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith.tun(enable: true));
-      action.authorizeResult = AuthorizeCode.error;
+    test(
+      'a failed authorization preserves tun and permits an explicit retry',
+      () async {
+        loadAppLocalizations(const Locale('en'));
+        container
+            .read(patchClashConfigProvider.notifier)
+            .update((state) => state.copyWith.tun(enable: true));
+        action.authorizeResult = AuthorizeCode.error;
 
-      expect(await action.requestAdmin(true), isTrue);
-      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
-      expect(
-        container.read(authorizedTunEnableProvider),
-        TunAuthorizationState.none,
-      );
+        await expectLater(
+          action.requestAdmin(true),
+          throwsA(isA<MessageException>()),
+        );
+        expect(container.read(patchClashConfigProvider).tun.enable, isTrue);
+        expect(
+          container.read(authorizedTunEnableProvider),
+          TunAuthorizationState.none,
+        );
 
-      action.authorizeResult = AuthorizeCode.success;
+        action.authorizeResult = AuthorizeCode.success;
 
-      expect(await action.requestAdmin(true), isFalse);
-      expect(action.authorizeCalls, 2);
-    });
+        expect(await action.requestAdmin(true), isFalse);
+        expect(action.authorizeCalls, 2);
+      },
+    );
   });
 
   group('updateConfig', () {
@@ -1000,6 +1026,7 @@ void main() {
       final scopedAction = TestSetupAction();
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(TestProfiles.new),
           setupActionProvider.overrideWith(() => scopedAction),
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
@@ -1031,6 +1058,7 @@ void main() {
       final scopedAction = TestSetupAction();
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(TestProfiles.new),
           setupActionProvider.overrideWith(() => scopedAction),
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
@@ -1065,6 +1093,7 @@ void main() {
       final scopedAction = TestSetupAction();
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(TestProfiles.new),
           setupActionProvider.overrideWith(() => scopedAction),
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
@@ -1107,6 +1136,7 @@ void main() {
     ProviderContainer buildScoped(List<Profile> profiles, int? profileId) {
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles(profiles)),
           currentProfileIdProvider.overrideWithBuild((_, _) => profileId),
           setupActionProvider.overrideWith(TestSetupAction.new),
@@ -1163,6 +1193,7 @@ void main() {
       ).copyWith(id: 1, currentGroupName: 'Manual');
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           setupActionProvider.overrideWith(TestSetupAction.new),
@@ -1181,6 +1212,7 @@ void main() {
       ).copyWith(id: 1, currentGroupName: 'Manual');
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           setupActionProvider.overrideWith(TestSetupAction.new),
@@ -1253,6 +1285,7 @@ void main() {
         final setupAction = TestSetupAction();
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             profilesProvider.overrideWith(() => TestProfiles([profile])),
             currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
             setupActionProvider.overrideWith(() => setupAction),
@@ -1317,6 +1350,7 @@ void main() {
         var preloadRan = false;
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             profilesProvider.overrideWith(() => TestProfiles([profile])),
             currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
             setupStateProvider.overrideWith((_, _) => nullProfileSetupState),
@@ -1356,6 +1390,7 @@ void main() {
         when(() => core.setupConfig(any())).thenAnswer((_) async {});
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             profilesProvider.overrideWith(() => TestProfiles([profile])),
             currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
             setupStateProvider.overrideWith((_, _) => nullProfileSetupState),
@@ -1390,6 +1425,7 @@ void main() {
         });
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             profilesProvider.overrideWith(() => TestProfiles([profile])),
             currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
             setupStateProvider.overrideWith(
@@ -1427,6 +1463,7 @@ void main() {
         when(() => core.setupConfig(any())).thenAnswer((_) async {});
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             currentProfileProvider.overrideWithValue(null),
             setupStateProvider.overrideWith((_, _) => nullProfileSetupState),
             coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
@@ -1463,6 +1500,7 @@ void main() {
         });
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             profilesProvider.overrideWith(() => TestProfiles([profile])),
             currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
             setupStateProvider.overrideWith(
@@ -1504,6 +1542,7 @@ void main() {
       var setupState = nullProfileSetupState.copyWith(profileId: profile.id);
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           setupStateProvider.overrideWith((_, _) => setupState),
@@ -1548,6 +1587,7 @@ void main() {
       });
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           setupStateProvider.overrideWith(
@@ -1586,6 +1626,7 @@ void main() {
       });
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           setupStateProvider.overrideWith(
@@ -1617,6 +1658,7 @@ void main() {
       when(() => core.setupConfig(any())).thenAnswer((_) async {});
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           setupStateProvider.overrideWith(
@@ -1695,6 +1737,7 @@ void main() {
       });
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           setupStateProvider.overrideWith(
@@ -1761,6 +1804,7 @@ void main() {
       });
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           setupStateProvider.overrideWith(
@@ -1831,6 +1875,7 @@ void main() {
       await configFile.writeAsString('previous');
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
           setupStateProvider.overrideWith(
@@ -1895,6 +1940,7 @@ void main() {
       });
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           profilesProvider.overrideWith(() => TestProfiles([profile])),
           setupStateProvider.overrideWith(
             (_, profileId) =>
@@ -1932,6 +1978,7 @@ void main() {
         );
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             profilesProvider.overrideWith(() => TestProfiles([profile])),
             coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
           ],
@@ -1958,15 +2005,20 @@ void main() {
       () async {
         final profile = Profile.normal(label: 'p');
         final core = _MockCoreHandlerInterface();
+        final reapplied = Completer<void>();
+        var setupCalls = 0;
         when(
           () => core.getProfileBase(any()),
         ).thenAnswer((_) async => const ProfileBase(config: {}, digest: 'd'));
-        when(() => core.setupConfig(any())).thenAnswer((_) async {});
+        when(() => core.setupConfig(any())).thenAnswer((_) async {
+          if (++setupCalls == 2) reapplied.complete();
+        });
         when(() => core.startListener()).thenAnswer((_) async {});
         when(() => core.stopListener()).thenAnswer((_) async {});
         when(() => core.resetTraffic()).thenAnswer((_) async {});
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             profilesProvider.overrideWith(() => TestProfiles([profile])),
             currentProfileIdProvider.overrideWithBuild((_, _) => profile.id),
             setupStateProvider.overrideWith(
@@ -1985,7 +2037,8 @@ void main() {
         verify(() => core.setupConfig(any())).called(1);
 
         await setupAction.setRunning(true);
-        await Future<void>.delayed(const Duration(milliseconds: 800));
+        debouncer.flush(FunctionTag.applyProfile);
+        await setupAction.applyProfile(silence: true);
         verifyNever(() => core.setupConfig(any()));
 
         await setupAction.setRunning(false);
@@ -1993,7 +2046,9 @@ void main() {
             .read(patchClashConfigProvider)
             .copyWith(testUrl: 'https://example.com/204');
         await setupAction.setRunning(true);
-        await Future<void>.delayed(const Duration(milliseconds: 800));
+        debouncer.flush(FunctionTag.applyProfile);
+        await reapplied.future.timeout(const Duration(seconds: 5));
+        await setupAction.applyProfile(silence: true);
         verify(() => core.setupConfig(any())).called(1);
         await setupAction.setRunning(false);
       },
@@ -2064,6 +2119,7 @@ void main() {
       );
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
           setupActionProvider.overrideWith(SetupAction.new),
         ],
@@ -2134,6 +2190,7 @@ void main() {
       );
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
           setupActionProvider.overrideWith(SetupAction.new),
         ],
@@ -2191,6 +2248,7 @@ void main() {
       );
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
           setupActionProvider.overrideWith(SetupAction.new),
         ],
@@ -2217,6 +2275,7 @@ void main() {
       final core = _MockCoreHandlerInterface();
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
           setupActionProvider.overrideWith(SetupAction.new),
         ],
@@ -2255,6 +2314,7 @@ void main() {
       when(() => core.readConfig(any())).thenAnswer((_) async => {});
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
           setupActionProvider.overrideWith(SetupAction.new),
         ],
@@ -2301,6 +2361,7 @@ void main() {
       );
       final scoped = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
           setupActionProvider.overrideWith(SetupAction.new),
         ],
@@ -2339,6 +2400,7 @@ void main() {
         when(() => core.setupConfig(any())).thenThrow(StateError('rejected'));
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             currentProfileProvider.overrideWithValue(null),
             setupStateProvider.overrideWith((_, _) => nullProfileSetupState),
             coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
@@ -2363,6 +2425,7 @@ void main() {
         when(() => core.setupConfig(any())).thenAnswer((_) async {});
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             currentProfileProvider.overrideWithValue(null),
             setupStateProvider.overrideWith((_, _) => nullProfileSetupState),
             coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
@@ -2396,6 +2459,7 @@ void main() {
         );
         final scoped = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             currentProfileProvider.overrideWithValue(null),
             setupStateProvider.overrideWith((_, _) => nullProfileSetupState),
             coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),

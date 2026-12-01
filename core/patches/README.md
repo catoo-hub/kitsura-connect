@@ -17,7 +17,16 @@ integration APIs. `mihomo-alpha.patch` is the conflict-free merge of Mihomo Alph
 `git diff HEAD --binary` after `git merge --no-commit --no-ff` in an isolated
 checkout. It carries the 23 Alpha commits after their shared ancestor
 `0455d0d28c4526937380505153e65a843d8612e8`. This is Alpha plus the required FlClash
-integration and Kitsura TLS hook, not an unmodified upstream core.
+integration and Kitsura hooks, not an unmodified upstream core.
+
+`protected-connection.patch` lets the wrapper receive the original TUN creation
+error and reject direct application traffic before TCP or UDP sockets open.
+The routing and DNS policy remains in `core/protection.go`.
+`core/protected_direct.go` closes existing direct sockets on a location change
+and rejects an in-flight connection that completes after its permission expires.
+The upstream patch does not enable protection by itself. Bootstrap traffic with
+INNER metadata is exempt, and only an explicit Direct location permits direct
+application traffic.
 
 TLS Fragment defaults off, affects new TCP connections, and splits the first TLS
 ClientHello write inside its SNI when parseable, otherwise into three parts. The

@@ -83,9 +83,34 @@ class TUNItem extends ConsumerWidget {
   Widget build(BuildContext context, ref) {
     return ConfigToggleItem(
       title: (l) => l.tun,
+      subtitle: (l) => l.tunModeDesc,
       selector: patchClashConfigProvider.select((state) => state.tun.enable),
       onChanged: _tunWriter(
         (state, value) => state.copyWith.tun(enable: value),
+      ),
+    );
+  }
+}
+
+class ConnectionProtectionItem extends ConsumerWidget {
+  const ConnectionProtectionItem({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tunEnabled = ref.watch(
+      patchClashConfigProvider.select((state) => state.tun.enable),
+    );
+    return ConfigToggleItem(
+      title: (l) => l.connectionProtection,
+      subtitle: (l) => tunEnabled
+          ? l.connectionProtectionDescription
+          : l.protectionRequiresTun,
+      enabled: tunEnabled,
+      selector: networkSettingProvider.select(
+        (state) => state.connectionProtection,
+      ),
+      onChanged: _networkWriter(
+        (state, value) => state.copyWith(connectionProtection: value),
       ),
     );
   }
@@ -569,10 +594,13 @@ class NetworkOptionsSection extends ConsumerWidget {
     final appLocalizations = context.appLocalizations;
     return generateSection(
       title: appLocalizations.options,
-      items: networkOptionsItems(
-        isDesktop: system.isDesktop,
-        isCustomInterfaceName: isCustomInterfaceName,
-      ),
+      items: [
+        ...networkOptionsItems(
+          isDesktop: system.isDesktop,
+          isCustomInterfaceName: isCustomInterfaceName,
+        ),
+        if (system.isWindows) const ConnectionProtectionItem(),
+      ],
       footer: system.isDesktop ? appLocalizations.tunDesc : null,
     );
   }

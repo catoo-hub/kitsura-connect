@@ -1,4 +1,6 @@
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/core/desktop/model.dart';
+import 'package:fl_clash/providers/connection_protection.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/connect.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -21,7 +23,12 @@ class _NativeSetup extends SetupAction {
   }
 }
 
-const _runningRoute = RouteState(proxied: true, synced: true, live: true);
+const _runningRoute = RouteState(
+  proxied: true,
+  tunReady: true,
+  synced: true,
+  live: true,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -32,9 +39,11 @@ void main() {
     bool running = true,
     bool suspended = false,
     CoreStatus core = CoreStatus.connected,
+    bool protected = false,
   }) {
     final container = ProviderContainer(
       overrides: [
+        connectionProtectionEnabledProvider.overrideWithValue(protected),
         routeTrackerProvider.overrideWithBuild((_, _) => route),
         safeModeProvider.overrideWithValue(safeMode),
         runTimeProvider.overrideWithBuild((_, _) => running ? 1000 : null),
@@ -58,7 +67,12 @@ void main() {
       container
           .read(routeTrackerProvider.notifier)
           .applySnapshot(
-            const RouteSnapshot(coreEpoch: 1, routeVersion: 1, running: true),
+            const RouteSnapshot(
+              coreEpoch: 1,
+              routeVersion: 1,
+              running: true,
+              tunReady: true,
+            ),
           );
       expect(await container.read(ready.future), isTrue);
 
@@ -70,6 +84,27 @@ void main() {
       expect(await container.read(ready.future), isFalse);
     },
   );
+
+  test('Windows requires both a live TUN and an armed ready guard', () async {
+    final container = containerFor(protected: true);
+    final ready = connectReadyProvider(SupportPlatform.Windows);
+    container.listen(ready, (_, _) {});
+    expect(await container.read(ready.future), isFalse);
+    container
+        .read(connectionGuardProvider.notifier)
+        .update(const ConnectionGuardState(armed: true));
+    expect(await container.read(ready.future), isFalse);
+    container
+        .read(connectionGuardProvider.notifier)
+        .update(const ConnectionGuardState(armed: true, interfaceReady: true));
+    expect(await container.read(ready.future), isTrue);
+    container
+        .read(routeTrackerProvider.notifier)
+        .applySnapshot(
+          const RouteSnapshot(coreEpoch: 1, routeVersion: 2, running: true),
+        );
+    expect(await container.read(ready.future), isFalse);
+  });
 
   test(
     'safe mode cannot claim a connection from simulated route state',

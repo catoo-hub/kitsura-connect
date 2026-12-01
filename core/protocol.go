@@ -118,9 +118,11 @@ type DecryptConfigParams struct {
 }
 
 type SetupParams struct {
-	Base        *SetupBase        `json:"base,omitempty"`
-	SelectedMap map[string]string `json:"selected-map"`
-	Options     CoreOptions       `json:"options"`
+	Base              *SetupBase        `json:"base,omitempty"`
+	SelectedMap       map[string]string `json:"selected-map"`
+	Options           CoreOptions       `json:"options"`
+	ProtectConnection bool              `json:"protect-connection"`
+	AllowDirect       bool              `json:"allow-direct"`
 }
 
 type CoreOptions struct {
@@ -258,6 +260,7 @@ type RouteState struct {
 	CoreEpoch    uint64 `json:"core-epoch"`
 	RouteVersion uint64 `json:"route-version"`
 	Running      bool   `json:"running"`
+	TunReady     bool   `json:"tun-ready"`
 }
 
 type TestDelayParams struct {

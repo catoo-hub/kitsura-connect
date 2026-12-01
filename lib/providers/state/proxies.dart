@@ -2,9 +2,9 @@ part of '../state.dart';
 
 @riverpod
 GroupsState currentGroupsState(Ref ref) {
-  final mode = ref.watch(
-    patchClashConfigProvider.select((state) => state.mode),
-  );
+  final mode = ref.watch(connectionProtectionEnabledProvider)
+      ? Mode.global
+      : ref.watch(patchClashConfigProvider.select((state) => state.mode));
   final groups = ref.watch(groupsProvider);
   final shown = switch (mode) {
     Mode.direct => const <Group>[],
@@ -221,6 +221,13 @@ Map<String, String> selectedMap(Ref ref) {
   final selectedMap = ref.watch(
     currentProfileProvider.select((state) => state?.selectedMap ?? {}),
   );
+  if (ref.watch(connectionProtectionEnabledProvider) &&
+      !ref.watch(
+        networkSettingProvider.select((state) => state.directLocation),
+      ) &&
+      selectedMap['GLOBAL'] == 'DIRECT') {
+    return Map.of(selectedMap)..remove('GLOBAL');
+  }
   return selectedMap;
 }
 

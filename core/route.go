@@ -32,6 +32,7 @@ type routeTracker struct {
 	// Read only as the epoch moves, so the host never pairs the listeners'
 	// state with an epoch from before they changed.
 	running          bool
+	tunReady         bool
 	picks            map[string]string
 	providerVersions map[string]uint32
 	ruleSets         map[string]any
@@ -53,6 +54,7 @@ func routeStateLocked() RouteState {
 		CoreEpoch:    currentRoute.epoch,
 		RouteVersion: currentRoute.version,
 		Running:      currentRoute.running,
+		TunReady:     currentRoute.tunReady,
 	}
 }
 
@@ -110,6 +112,7 @@ func refreshRouteLocked(change routeChange) {
 	if change == routeReset {
 		currentRoute.epoch++
 		currentRoute.running = isRunning.Load()
+		currentRoute.tunReady = tunReady.Load()
 	}
 	if change == routeUnchanged {
 		currentRoute.mu.Unlock()

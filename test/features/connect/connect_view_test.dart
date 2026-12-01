@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:fl_clash/common/service_probe.dart';
+import 'package:fl_clash/core/desktop/model.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/connect/connect.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/pages/home.dart';
 import 'package:fl_clash/providers/mitm.dart';
+import 'package:fl_clash/providers/connection_protection.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
@@ -18,29 +22,59 @@ import '../../helpers/test_app.dart';
 import '../../helpers/test_profiles.dart';
 
 class _StaticProbe extends OutboundIpProbe {
+  final watched = <String>[];
+
   @override
   RoutedProbeState<String, IpInfo> build() => const RoutedProbeState({
-    routedOutbound: ProbeEntry(
+    'Germany': ProbeEntry(
       phase: ProbePhase.fresh,
       value: IpInfo(ip: '203.0.113.42', countryCode: 'DE'),
+    ),
+    routedOutbound: ProbeEntry(
+      phase: ProbePhase.fresh,
+      value: IpInfo(ip: '198.51.100.10', countryCode: 'US'),
+    ),
+    directOutbound: ProbeEntry(
+      phase: ProbePhase.fresh,
+      value: IpInfo(ip: '198.51.100.10', countryCode: 'US'),
     ),
   });
 
   @override
-  void watch(String target) {}
+  void watch(String target) => watched.add(target);
 
   @override
   void unwatch(String target) {}
 }
 
+class _StaticRoute extends RouteTracker {
+  @override
+  RouteState build() =>
+      const RouteState(proxied: true, tunReady: true, synced: true, live: true);
+
+  @override
+  void attach() {}
+
+  @override
+  void detach() {}
+}
+
 class _WaitingSetup extends SetupAction {
   DateTime? started;
+  int disconnects = 0;
+  Completer<bool>? disconnectResult;
 
   @override
   void build() {}
 
   @override
   Future<DateTime?> serviceStartTime() async => started;
+
+  @override
+  Future<bool> disconnect() {
+    disconnects++;
+    return disconnectResult?.future ?? Future.value(true);
+  }
 }
 
 const _groups = [
@@ -83,10 +117,9 @@ void main() {
           ]),
         ),
         currentProfileIdProvider.overrideWithBuild((_, _) => 1),
-        routeTrackerProvider.overrideWithBuild(
-          (_, _) => const RouteState(proxied: true, synced: true, live: true),
-        ),
+        routeTrackerProvider.overrideWith(_StaticRoute.new),
         safeModeProvider.overrideWithValue(false),
+        connectionProtectionEnabledProvider.overrideWithValue(false),
         runTimeProvider.overrideWithBuild((_, _) => 1000),
         suspendProvider.overrideWithValue(false),
         coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
@@ -125,13 +158,16 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  testWidgets('Connect settings expose TLS and tools without legacy panels', (
+  testWidgets('Windows settings expose TUN, protection, TLS and tools', (
     tester,
   ) async {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(locale: Locale('en'), child: ConnectView()),
+        child: const TestApp(
+          locale: Locale('en'),
+          child: ConnectView(platform: SupportPlatform.Windows),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -139,6 +175,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('TLS Fragment'), findsOneWidget);
+    expect(find.text('Block internet if VPN fails'), findsOneWidget);
+    await tester.drag(find.text('TLS Fragment'), const Offset(0, -350));
+    await tester.pumpAndSettle();
     expect(find.text('Advanced configuration'), findsOneWidget);
     expect(find.text('Dashboard'), findsNothing);
     expect(find.byTooltip('Edit dashboard'), findsNothing);
@@ -206,6 +245,7 @@ void main() {
       await tester.pump();
       expect(find.text('ON'), findsOneWidget);
       expect(find.text('203.0.113.42'), findsOneWidget);
+      expect(find.text('198.51.100.10'), findsNothing);
       expect(find.text('Germany', findRichText: true), findsOneWidget);
       expect(find.text('France', findRichText: true), findsNothing);
 
@@ -217,4 +257,145 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     },
   );
+
+  testWidgets(
+    'DIRECT never looks protected and its IP requires explicit intent',
+    (tester) async {
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith(mode: Mode.direct));
+      final native =
+          container.read(setupActionProvider.notifier) as _WaitingSetup;
+      native.started = DateTime.utc(2026, 1, 1);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const TestApp(
+            locale: Locale('en'),
+            child: ConnectView(platform: SupportPlatform.Android),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('ON'), findsNothing);
+      expect(find.text('No VPN'), findsWidgets);
+      expect(find.text('198.51.100.10'), findsNothing);
+      final probe =
+          container.read(outboundIpProbeProvider.notifier) as _StaticProbe;
+      expect(probe.watched, isEmpty);
+
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(directLocation: true));
+      await tester.pump();
+      expect(find.text('198.51.100.10'), findsOneWidget);
+      expect(probe.watched, [directOutbound]);
+
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith(mode: Mode.rule));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('203.0.113.42'), findsOneWidget);
+      expect(find.text('198.51.100.10'), findsNothing);
+      expect(probe.watched, [directOutbound, 'Germany']);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 5));
+    },
+  );
+
+  testWidgets(
+    'blocked connection offers explicit unblock with pending cleanup',
+    (tester) async {
+      container.read(runTimeProvider.notifier).value = null;
+      container
+          .read(connectionGuardProvider.notifier)
+          .update(const ConnectionGuardState(armed: true));
+      final native =
+          container.read(setupActionProvider.notifier) as _WaitingSetup;
+      native.disconnectResult = Completer<bool>();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const TestApp(
+            locale: Locale('en'),
+            child: ConnectView(platform: SupportPlatform.Android),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.textContaining('Internet access is blocked'), findsOneWidget);
+      await tester.tap(find.text('Unblock internet access'));
+      await tester.pump();
+      expect(native.disconnects, 1);
+      expect(find.text('Loading…'), findsOneWidget);
+      native.disconnectResult!.completeError(StateError('unblock failed'));
+      await tester.pump();
+      expect(find.text('Unblock internet access'), findsOneWidget);
+      expect(find.textContaining('Internet access is blocked'), findsOneWidget);
+      container
+          .read(connectionGuardProvider.notifier)
+          .update(const ConnectionGuardState());
+      await tester.pump();
+      expect(find.text('Unblock internet access'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 5));
+    },
+  );
+
+  for (final type in [
+    'Direct',
+    'Compatible',
+    'Pass',
+    'PassRule',
+    'Rematch',
+    'Dns',
+    'Reject',
+    'RejectDrop',
+  ]) {
+    testWidgets('$type alias is never an automatic IP probe target', (
+      tester,
+    ) async {
+      container.read(groupsProvider.notifier).value = [
+        Group(
+          name: 'Kitsura',
+          type: GroupType.Selector,
+          hidden: false,
+          now: 'Alias',
+          all: [Proxy(name: 'Alias', type: type)],
+        ),
+      ];
+      container
+          .read(networkSettingProvider.notifier)
+          .update((state) => state.copyWith(directLocation: true));
+      final native =
+          container.read(setupActionProvider.notifier) as _WaitingSetup;
+      native.started = DateTime.utc(2026, 1, 1);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const TestApp(
+            locale: Locale('en'),
+            child: ConnectView(platform: SupportPlatform.Android),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      final probe =
+          container.read(outboundIpProbeProvider.notifier) as _StaticProbe;
+      expect(probe.watched, isEmpty);
+      expect(find.text('198.51.100.10'), findsNothing);
+      expect(find.text('203.0.113.42'), findsNothing);
+      if (type == 'Direct' || type == 'Compatible') {
+        expect(find.text('ON'), findsNothing);
+        expect(find.text('No VPN'), findsWidgets);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 5));
+    });
+  }
 }

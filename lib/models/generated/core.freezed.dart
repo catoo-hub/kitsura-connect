@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SetupParams {
 
-@JsonKey(includeIfNull: false) SetupBase? get base;@JsonKey(name: 'selected-map') Map<String, String> get selectedMap; CoreOptions get options;
+@JsonKey(includeIfNull: false) SetupBase? get base;@JsonKey(name: 'selected-map') Map<String, String> get selectedMap; CoreOptions get options;@JsonKey(name: 'protect-connection') bool get protectConnection;@JsonKey(name: 'allow-direct') bool get allowDirect;
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $SetupParamsCopyWith<SetupParams> get copyWith => _$SetupParamsCopyWithImpl<Setu
 @override
 bool operator ==(Object other) {
   final _this = this as SetupParams;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupParams&&(identical(other.base, _this.base) || other.base == _this.base)&&const DeepCollectionEquality().equals(other.selectedMap, _this.selectedMap)&&(identical(other.options, _this.options) || other.options == _this.options));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupParams&&(identical(other.base, _this.base) || other.base == _this.base)&&const DeepCollectionEquality().equals(other.selectedMap, _this.selectedMap)&&(identical(other.options, _this.options) || other.options == _this.options)&&(identical(other.protectConnection, _this.protectConnection) || other.protectConnection == _this.protectConnection)&&(identical(other.allowDirect, _this.allowDirect) || other.allowDirect == _this.allowDirect));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SetupParams;
-  return Object.hash(runtimeType,_this.base,const DeepCollectionEquality().hash(_this.selectedMap),_this.options);
+  return Object.hash(runtimeType,_this.base,const DeepCollectionEquality().hash(_this.selectedMap),_this.options,_this.protectConnection,_this.allowDirect);
 }
 
 @override
 String toString() {
   final _this = this as SetupParams;
-  return 'SetupParams(base: ${_this.base}, selectedMap: ${_this.selectedMap}, options: ${_this.options})';
+  return 'SetupParams(base: ${_this.base}, selectedMap: ${_this.selectedMap}, options: ${_this.options}, protectConnection: ${_this.protectConnection}, allowDirect: ${_this.allowDirect})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $SetupParamsCopyWith<$Res>  {
   factory $SetupParamsCopyWith(SetupParams value, $Res Function(SetupParams) _then) = _$SetupParamsCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeIfNull: false) SetupBase? base,@JsonKey(name: 'selected-map') Map<String, String> selectedMap, CoreOptions options
+@JsonKey(includeIfNull: false) SetupBase? base,@JsonKey(name: 'selected-map') Map<String, String> selectedMap, CoreOptions options,@JsonKey(name: 'protect-connection') bool protectConnection,@JsonKey(name: 'allow-direct') bool allowDirect
 });
 
 
@@ -71,12 +71,14 @@ class _$SetupParamsCopyWithImpl<$Res>
 
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? base = freezed,Object? selectedMap = null,Object? options = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? base = freezed,Object? selectedMap = null,Object? options = null,Object? protectConnection = null,Object? allowDirect = null,}) {
   return _then(SetupParams(
 base: freezed == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as SetupBase?,selectedMap: null == selectedMap ? _self.selectedMap : selectedMap // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
-as CoreOptions,
+as CoreOptions,protectConnection: null == protectConnection ? _self.protectConnection : protectConnection // ignore: cast_nullable_to_non_nullable
+as bool,allowDirect: null == allowDirect ? _self.allowDirect : allowDirect // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of SetupParams
@@ -182,10 +184,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(name: 'protect-connection')  bool protectConnection, @JsonKey(name: 'allow-direct')  bool allowDirect)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SetupParams() when $default != null:
-return $default(_that.base,_that.selectedMap,_that.options);case _:
+return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnection,_that.allowDirect);case _:
   return orElse();
 
 }
@@ -203,10 +205,10 @@ return $default(_that.base,_that.selectedMap,_that.options);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(name: 'protect-connection')  bool protectConnection, @JsonKey(name: 'allow-direct')  bool allowDirect)  $default,) {final _that = this;
 switch (_that) {
 case _SetupParams():
-return $default(_that.base,_that.selectedMap,_that.options);case _:
+return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnection,_that.allowDirect);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -223,10 +225,10 @@ return $default(_that.base,_that.selectedMap,_that.options);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(name: 'protect-connection')  bool protectConnection, @JsonKey(name: 'allow-direct')  bool allowDirect)?  $default,) {final _that = this;
 switch (_that) {
 case _SetupParams() when $default != null:
-return $default(_that.base,_that.selectedMap,_that.options);case _:
+return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnection,_that.allowDirect);case _:
   return null;
 
 }
@@ -238,7 +240,7 @@ return $default(_that.base,_that.selectedMap,_that.options);case _:
 @JsonSerializable()
 
 class _SetupParams implements SetupParams {
-  const _SetupParams({@JsonKey(includeIfNull: false) this.base, @JsonKey(name: 'selected-map') required  Map<String, String> selectedMap, required this.options}): _selectedMap = selectedMap;
+  const _SetupParams({@JsonKey(includeIfNull: false) this.base, @JsonKey(name: 'selected-map') required  Map<String, String> selectedMap, required this.options, @JsonKey(name: 'protect-connection') this.protectConnection = false, @JsonKey(name: 'allow-direct') this.allowDirect = false}): _selectedMap = selectedMap;
   factory _SetupParams.fromJson(Map<String, dynamic> json) => _$SetupParamsFromJson(json);
 
 @override@JsonKey(includeIfNull: false) final  SetupBase? base;
@@ -250,6 +252,8 @@ class _SetupParams implements SetupParams {
 }
 
 @override final  CoreOptions options;
+@override@JsonKey(name: 'protect-connection') final  bool protectConnection;
+@override@JsonKey(name: 'allow-direct') final  bool allowDirect;
 
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
@@ -264,18 +268,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupParams&&(identical(other.base, base) || other.base == base)&&const DeepCollectionEquality().equals(other.selectedMap, _selectedMap)&&(identical(other.options, options) || other.options == options));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupParams&&(identical(other.base, base) || other.base == base)&&const DeepCollectionEquality().equals(other.selectedMap, _selectedMap)&&(identical(other.options, options) || other.options == options)&&(identical(other.protectConnection, protectConnection) || other.protectConnection == protectConnection)&&(identical(other.allowDirect, allowDirect) || other.allowDirect == allowDirect));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,base,const DeepCollectionEquality().hash(_selectedMap),options);
+    return Object.hash(runtimeType,base,const DeepCollectionEquality().hash(_selectedMap),options,protectConnection,allowDirect);
 }
 
 @override
 String toString() {
-    return 'SetupParams(base: $base, selectedMap: $selectedMap, options: $options)';
+    return 'SetupParams(base: $base, selectedMap: $selectedMap, options: $options, protectConnection: $protectConnection, allowDirect: $allowDirect)';
 }
 
 
@@ -286,7 +290,7 @@ abstract mixin class _$SetupParamsCopyWith<$Res> implements $SetupParamsCopyWith
   factory _$SetupParamsCopyWith(_SetupParams value, $Res Function(_SetupParams) _then) = __$SetupParamsCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeIfNull: false) SetupBase? base,@JsonKey(name: 'selected-map') Map<String, String> selectedMap, CoreOptions options
+@JsonKey(includeIfNull: false) SetupBase? base,@JsonKey(name: 'selected-map') Map<String, String> selectedMap, CoreOptions options,@JsonKey(name: 'protect-connection') bool protectConnection,@JsonKey(name: 'allow-direct') bool allowDirect
 });
 
 
@@ -303,12 +307,14 @@ class __$SetupParamsCopyWithImpl<$Res>
 
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? base = freezed,Object? selectedMap = null,Object? options = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? base = freezed,Object? selectedMap = null,Object? options = null,Object? protectConnection = null,Object? allowDirect = null,}) {
   return _then(_SetupParams(
 base: freezed == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as SetupBase?,selectedMap: null == selectedMap ? _self._selectedMap : selectedMap // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
-as CoreOptions,
+as CoreOptions,protectConnection: null == protectConnection ? _self.protectConnection : protectConnection // ignore: cast_nullable_to_non_nullable
+as bool,allowDirect: null == allowDirect ? _self.allowDirect : allowDirect // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -7349,7 +7355,7 @@ as bool,
 /// @nodoc
 mixin _$RouteSnapshot {
 
-@JsonKey(name: 'core-epoch') int get coreEpoch;@JsonKey(name: 'route-version') int get routeVersion; bool get running;
+@JsonKey(name: 'core-epoch') int get coreEpoch;@JsonKey(name: 'route-version') int get routeVersion; bool get running;@JsonKey(name: 'tun-ready') bool get tunReady;
 /// Create a copy of RouteSnapshot
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -7363,20 +7369,20 @@ $RouteSnapshotCopyWith<RouteSnapshot> get copyWith => _$RouteSnapshotCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as RouteSnapshot;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RouteSnapshot&&(identical(other.coreEpoch, _this.coreEpoch) || other.coreEpoch == _this.coreEpoch)&&(identical(other.routeVersion, _this.routeVersion) || other.routeVersion == _this.routeVersion)&&(identical(other.running, _this.running) || other.running == _this.running));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RouteSnapshot&&(identical(other.coreEpoch, _this.coreEpoch) || other.coreEpoch == _this.coreEpoch)&&(identical(other.routeVersion, _this.routeVersion) || other.routeVersion == _this.routeVersion)&&(identical(other.running, _this.running) || other.running == _this.running)&&(identical(other.tunReady, _this.tunReady) || other.tunReady == _this.tunReady));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RouteSnapshot;
-  return Object.hash(runtimeType,_this.coreEpoch,_this.routeVersion,_this.running);
+  return Object.hash(runtimeType,_this.coreEpoch,_this.routeVersion,_this.running,_this.tunReady);
 }
 
 @override
 String toString() {
   final _this = this as RouteSnapshot;
-  return 'RouteSnapshot(coreEpoch: ${_this.coreEpoch}, routeVersion: ${_this.routeVersion}, running: ${_this.running})';
+  return 'RouteSnapshot(coreEpoch: ${_this.coreEpoch}, routeVersion: ${_this.routeVersion}, running: ${_this.running}, tunReady: ${_this.tunReady})';
 }
 
 
@@ -7387,7 +7393,7 @@ abstract mixin class $RouteSnapshotCopyWith<$Res>  {
   factory $RouteSnapshotCopyWith(RouteSnapshot value, $Res Function(RouteSnapshot) _then) = _$RouteSnapshotCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'core-epoch') int coreEpoch,@JsonKey(name: 'route-version') int routeVersion, bool running
+@JsonKey(name: 'core-epoch') int coreEpoch,@JsonKey(name: 'route-version') int routeVersion, bool running,@JsonKey(name: 'tun-ready') bool tunReady
 });
 
 
@@ -7404,11 +7410,12 @@ class _$RouteSnapshotCopyWithImpl<$Res>
 
 /// Create a copy of RouteSnapshot
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? coreEpoch = null,Object? routeVersion = null,Object? running = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? coreEpoch = null,Object? routeVersion = null,Object? running = null,Object? tunReady = null,}) {
   return _then(RouteSnapshot(
 coreEpoch: null == coreEpoch ? _self.coreEpoch : coreEpoch // ignore: cast_nullable_to_non_nullable
 as int,routeVersion: null == routeVersion ? _self.routeVersion : routeVersion // ignore: cast_nullable_to_non_nullable
 as int,running: null == running ? _self.running : running // ignore: cast_nullable_to_non_nullable
+as bool,tunReady: null == tunReady ? _self.tunReady : tunReady // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -7494,10 +7501,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  bool running)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  bool running, @JsonKey(name: 'tun-ready')  bool tunReady)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RouteSnapshot() when $default != null:
-return $default(_that.coreEpoch,_that.routeVersion,_that.running);case _:
+return $default(_that.coreEpoch,_that.routeVersion,_that.running,_that.tunReady);case _:
   return orElse();
 
 }
@@ -7515,10 +7522,10 @@ return $default(_that.coreEpoch,_that.routeVersion,_that.running);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  bool running)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  bool running, @JsonKey(name: 'tun-ready')  bool tunReady)  $default,) {final _that = this;
 switch (_that) {
 case _RouteSnapshot():
-return $default(_that.coreEpoch,_that.routeVersion,_that.running);case _:
+return $default(_that.coreEpoch,_that.routeVersion,_that.running,_that.tunReady);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -7535,10 +7542,10 @@ return $default(_that.coreEpoch,_that.routeVersion,_that.running);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  bool running)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'core-epoch')  int coreEpoch, @JsonKey(name: 'route-version')  int routeVersion,  bool running, @JsonKey(name: 'tun-ready')  bool tunReady)?  $default,) {final _that = this;
 switch (_that) {
 case _RouteSnapshot() when $default != null:
-return $default(_that.coreEpoch,_that.routeVersion,_that.running);case _:
+return $default(_that.coreEpoch,_that.routeVersion,_that.running,_that.tunReady);case _:
   return null;
 
 }
@@ -7550,12 +7557,13 @@ return $default(_that.coreEpoch,_that.routeVersion,_that.running);case _:
 @JsonSerializable()
 
 class _RouteSnapshot implements RouteSnapshot {
-  const _RouteSnapshot({@JsonKey(name: 'core-epoch') this.coreEpoch = 0, @JsonKey(name: 'route-version') this.routeVersion = 0, this.running = false});
+  const _RouteSnapshot({@JsonKey(name: 'core-epoch') this.coreEpoch = 0, @JsonKey(name: 'route-version') this.routeVersion = 0, this.running = false, @JsonKey(name: 'tun-ready') this.tunReady = false});
   factory _RouteSnapshot.fromJson(Map<String, dynamic> json) => _$RouteSnapshotFromJson(json);
 
 @override@JsonKey(name: 'core-epoch') final  int coreEpoch;
 @override@JsonKey(name: 'route-version') final  int routeVersion;
 @override@JsonKey() final  bool running;
+@override@JsonKey(name: 'tun-ready') final  bool tunReady;
 
 /// Create a copy of RouteSnapshot
 /// with the given fields replaced by the non-null parameter values.
@@ -7570,18 +7578,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RouteSnapshot&&(identical(other.coreEpoch, coreEpoch) || other.coreEpoch == coreEpoch)&&(identical(other.routeVersion, routeVersion) || other.routeVersion == routeVersion)&&(identical(other.running, running) || other.running == running));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RouteSnapshot&&(identical(other.coreEpoch, coreEpoch) || other.coreEpoch == coreEpoch)&&(identical(other.routeVersion, routeVersion) || other.routeVersion == routeVersion)&&(identical(other.running, running) || other.running == running)&&(identical(other.tunReady, tunReady) || other.tunReady == tunReady));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,coreEpoch,routeVersion,running);
+    return Object.hash(runtimeType,coreEpoch,routeVersion,running,tunReady);
 }
 
 @override
 String toString() {
-    return 'RouteSnapshot(coreEpoch: $coreEpoch, routeVersion: $routeVersion, running: $running)';
+    return 'RouteSnapshot(coreEpoch: $coreEpoch, routeVersion: $routeVersion, running: $running, tunReady: $tunReady)';
 }
 
 
@@ -7592,7 +7600,7 @@ abstract mixin class _$RouteSnapshotCopyWith<$Res> implements $RouteSnapshotCopy
   factory _$RouteSnapshotCopyWith(_RouteSnapshot value, $Res Function(_RouteSnapshot) _then) = __$RouteSnapshotCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'core-epoch') int coreEpoch,@JsonKey(name: 'route-version') int routeVersion, bool running
+@JsonKey(name: 'core-epoch') int coreEpoch,@JsonKey(name: 'route-version') int routeVersion, bool running,@JsonKey(name: 'tun-ready') bool tunReady
 });
 
 
@@ -7609,11 +7617,12 @@ class __$RouteSnapshotCopyWithImpl<$Res>
 
 /// Create a copy of RouteSnapshot
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? coreEpoch = null,Object? routeVersion = null,Object? running = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? coreEpoch = null,Object? routeVersion = null,Object? running = null,Object? tunReady = null,}) {
   return _then(_RouteSnapshot(
 coreEpoch: null == coreEpoch ? _self.coreEpoch : coreEpoch // ignore: cast_nullable_to_non_nullable
 as int,routeVersion: null == routeVersion ? _self.routeVersion : routeVersion // ignore: cast_nullable_to_non_nullable
 as int,running: null == running ? _self.running : running // ignore: cast_nullable_to_non_nullable
+as bool,tunReady: null == tunReady ? _self.tunReady : tunReady // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

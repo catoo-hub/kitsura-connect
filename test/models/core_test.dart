@@ -6,6 +6,32 @@ import 'package:fl_clash/models/models.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    'fresh settings enable TUN and protection but preserve saved opt out',
+    () {
+      expect(const Tun().enable, isTrue);
+      expect(Tun.fromJson({}).enable, isTrue);
+      expect(Tun.fromJson({'enable': false}).enable, isFalse);
+      expect(const NetworkProps().connectionProtection, isTrue);
+      expect(const NetworkProps().directLocation, isFalse);
+      expect(
+        NetworkProps.fromJson({
+          'connectionProtection': false,
+        }).connectionProtection,
+        isFalse,
+      );
+      final params = SetupParams.fromJson({
+        'selected-map': <String, String>{},
+        'options': {'test-url': ''},
+        'protect-connection': true,
+        'allow-direct': true,
+      });
+      expect(params.protectConnection, isTrue);
+      expect(params.allowDirect, isTrue);
+      expect(params.toJson()['protect-connection'], isTrue);
+      expect(params.toJson()['allow-direct'], isTrue);
+    },
+  );
   group('SetupParams', () {
     test('fromJson uses snake-case keys', () {
       final json = {

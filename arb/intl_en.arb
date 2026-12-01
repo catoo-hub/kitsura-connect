@@ -1438,5 +1438,15 @@
   "hwidDeviceLimitReached": "The subscription device limit has been reached. Remove an unused device in your account or contact support.",
   "hwidNotAccepted": "The subscription server did not accept the device HWID. Check the subscription link or contact support.",
   "subscriptionRedirectError": "Could not safely follow the subscription redirect. Use the final HTTPS subscription link.",
-  "subscriptionRequiresHttps": "Use an HTTPS subscription link to protect your device ID."
+  "subscriptionRequiresHttps": "Use an HTTPS subscription link to protect your device ID.",
+  "connectionProtection": "Block internet if VPN fails",
+  "connectionProtectionDescription": "You can turn this off while keeping VPN and TUN enabled. Disconnect restores your normal connection.",
+  "protectionRequiresTun": "Turn on TUN first. Protection if the VPN drops does not work without it.",
+  "protectionRequiresHelper": "Protection if the VPN drops requires the Kitsura system service. Reinstall the app with administrator permission.",
+  "protectionUnavailable": "Connection protection is unavailable. The connection was not started.",
+  "protectionBlocked": "Internet access is blocked because the VPN is unavailable. Reconnect or unblock internet access.",
+  "unblockInternet": "Unblock internet access",
+  "directConnection": "No VPN",
+  "directConnectionDescription": "Direct connection. Websites can see your normal IP address.",
+  "tunModeDesc": "Route device connections through Kitsura, including apps that do not use the system proxy."
 }

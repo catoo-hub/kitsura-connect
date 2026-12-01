@@ -42,9 +42,15 @@ CoreOptions coreOptions(Ref ref) {
 }
 
 @riverpod
-({PatchClashConfig patchConfig, bool appendSystemDns, bool bypassPrivateRoute})
+({
+  PatchClashConfig patchConfig,
+  bool appendSystemDns,
+  bool bypassPrivateRoute,
+  bool protectConnection,
+})
 setupPatch(Ref ref) {
   return (
+    protectConnection: ref.watch(connectionProtectionEnabledProvider),
     patchConfig: ref.watch(
       patchClashConfigProvider.select((state) => state.setupOnly),
     ),
@@ -91,7 +97,9 @@ TrayState trayState(Ref ref) {
   final hotKeys = _trayHotKeys(ref);
 
   return TrayState(
-    mode: clashConfig.mode,
+    mode: ref.watch(connectionProtectionEnabledProvider)
+        ? Mode.global
+        : clashConfig.mode,
     port: clashConfig.mixedPort,
     autoLaunch: appSetting.autoLaunch,
     systemProxy: systemProxy,

@@ -8,6 +8,8 @@ import 'model.dart';
 import 'transport.dart';
 
 abstract interface class DesktopCoreLifecycleController {
+  DesktopCoreState get state;
+
   Stream<DesktopCoreFailure> get crashEvents;
 
   Future<CoreLifecycleResult> start();
@@ -101,6 +103,7 @@ final class DesktopCoreLifecycle implements DesktopCoreLifecycleController {
     _transportEvents = transport.events.listen(_handleTransportEvent);
   }
 
+  @override
   DesktopCoreState get state => _state;
 
   Stream<DesktopCoreState> get states => _states.stream;

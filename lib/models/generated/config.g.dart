@@ -268,6 +268,8 @@ Map<String, dynamic> _$AuthenticationPropsToJson(
 _NetworkProps _$NetworkPropsFromJson(Map<String, dynamic> json) =>
     _NetworkProps(
       systemProxy: json['systemProxy'] as bool? ?? true,
+      connectionProtection: json['connectionProtection'] as bool? ?? true,
+      directLocation: json['directLocation'] as bool? ?? false,
       bypassDomain:
           (json['bypassDomain'] as List<dynamic>?)
               ?.map((e) => e as String)
@@ -287,6 +289,8 @@ _NetworkProps _$NetworkPropsFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$NetworkPropsToJson(_NetworkProps instance) =>
     <String, dynamic>{
       'systemProxy': instance.systemProxy,
+      'connectionProtection': instance.connectionProtection,
+      'directLocation': instance.directLocation,
       'bypassDomain': instance.bypassDomain,
       'pacMode': instance.pacMode,
       'pacScript': instance.pacScript,

@@ -10,7 +10,7 @@ const MAX_SID_SUBAUTHORITIES: usize = 15;
 pub enum ServiceCommand {
     Run { owner_sid: String },
     Install { owner_pid: u32 },
-    Uninstall,
+    Uninstall { keep_guard: bool },
 }
 
 /// The service is registered with its owner on the command line, which is how a
@@ -30,7 +30,14 @@ pub fn service_command(args: impl IntoIterator<Item = OsString>) -> Result<Servi
                 owner_sid: sid.to_string(),
             })
         }
-        [command] if *command == OsStr::new("uninstall") => Ok(ServiceCommand::Uninstall),
+        [command] if *command == OsStr::new("uninstall") => {
+            Ok(ServiceCommand::Uninstall { keep_guard: false })
+        }
+        [command, flag]
+            if *command == OsStr::new("uninstall") && *flag == OsStr::new("--keep-guard") =>
+        {
+            Ok(ServiceCommand::Uninstall { keep_guard: true })
+        }
         [command, flag, pid]
             if *command == OsStr::new("install") && *flag == OsStr::new(OWNER_PID_FLAG) =>
         {
@@ -118,7 +125,11 @@ mod tests {
         );
         assert_eq!(
             service_command(os(&["uninstall"])).unwrap(),
-            ServiceCommand::Uninstall
+            ServiceCommand::Uninstall { keep_guard: false }
+        );
+        assert_eq!(
+            service_command(os(&["uninstall", "--keep-guard"])).unwrap(),
+            ServiceCommand::Uninstall { keep_guard: true }
         );
     }
 
@@ -164,6 +175,7 @@ mod tests {
     fn rejects_unknown_or_extra_commands() {
         assert!(service_command(os(&["unknown"])).is_err());
         assert!(service_command(os(&["uninstall", "extra"])).is_err());
+        assert!(service_command(os(&["uninstall", "--keep-guard", "extra"])).is_err());
     }
 
     #[test]

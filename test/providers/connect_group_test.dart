@@ -1,6 +1,7 @@
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/connect_group.dart';
+import 'package:fl_clash/providers/connection_protection.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
@@ -25,9 +26,11 @@ void main() {
   ProviderContainer containerFor({
     Mode mode = Mode.rule,
     String target = 'Main',
+    bool protected = false,
   }) {
     final container = ProviderContainer(
       overrides: [
+        connectionProtectionEnabledProvider.overrideWithValue(protected),
         groupsProvider.overrideWithBuild((_, _) => _groups),
         patchClashConfigProvider.overrideWithBuild(
           (_, _) => PatchClashConfig(mode: mode),
@@ -64,12 +67,20 @@ void main() {
     expect(container.read(connectGroupProvider)?.name, 'GLOBAL');
   });
 
+  test('protection always shows its GLOBAL selector', () {
+    for (final mode in Mode.values) {
+      final container = containerFor(mode: mode, protected: true);
+      expect(container.read(connectGroupProvider)?.name, 'GLOBAL');
+    }
+  });
+
   test(
     'a config apply refreshes the group from the new effective rules',
     () async {
       var target = 'Main';
       final container = ProviderContainer(
         overrides: [
+          connectionProtectionEnabledProvider.overrideWithValue(false),
           groupsProvider.overrideWithBuild((_, _) => _groups),
           activeRulesProvider.overrideWith((_) async => _rules(target)),
         ],

@@ -4218,4 +4218,39 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get subscriptionRequiresHttps => '기기 ID를 보호하려면 HTTPS 구독 링크를 사용하세요.';
+
+  @override
+  String get connectionProtection => 'VPN 오류 시 인터넷 차단';
+
+  @override
+  String get connectionProtectionDescription =>
+      'VPN과 TUN을 켜 둔 채로 이 기능을 끌 수 있습니다. 연결 해제를 누르면 일반 연결로 돌아갑니다.';
+
+  @override
+  String get protectionRequiresTun =>
+      '먼저 TUN을 켜세요. TUN이 꺼져 있으면 끊김 보호가 작동하지 않습니다.';
+
+  @override
+  String get protectionRequiresHelper =>
+      '끊김 보호에는 Kitsura 시스템 서비스가 필요합니다. 관리자 권한으로 앱을 다시 설치하세요.';
+
+  @override
+  String get protectionUnavailable => '연결 보호를 사용할 수 없어 연결을 시작하지 않았습니다.';
+
+  @override
+  String get protectionBlocked =>
+      'VPN을 사용할 수 없어 인터넷이 차단되었습니다. 다시 연결하거나 인터넷 차단을 해제하세요.';
+
+  @override
+  String get unblockInternet => '인터넷 차단 해제';
+
+  @override
+  String get directConnection => 'VPN 없음';
+
+  @override
+  String get directConnectionDescription => '직접 연결입니다. 웹사이트에 일반 IP 주소가 표시됩니다.';
+
+  @override
+  String get tunModeDesc =>
+      '시스템 프록시를 사용하지 않는 앱을 포함하여 기기의 연결을 Kitsura를 통해 전달합니다.';
 }

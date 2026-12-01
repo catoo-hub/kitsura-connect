@@ -7,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/connection_protection.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,9 +36,10 @@ void main() {
 
   setUp(() => reset(core));
 
-  ProviderContainer buildContainer() {
+  ProviderContainer buildContainer({bool protected = false}) {
     final container = ProviderContainer(
       overrides: [
+        connectionProtectionEnabledProvider.overrideWithValue(protected),
         coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
       ],
     );
@@ -46,6 +48,12 @@ void main() {
   }
 
   group('CommonAction.updateMode', () {
+    test('mode hotkey cannot bypass protection', () {
+      final container = buildContainer(protected: true);
+      final before = container.read(patchClashConfigProvider).mode;
+      container.read(commonActionProvider.notifier).updateMode();
+      expect(container.read(patchClashConfigProvider).mode, before);
+    });
     test('advances through every mode and wraps back to the first', () {
       final container = buildContainer();
       final action = container.read(commonActionProvider.notifier);

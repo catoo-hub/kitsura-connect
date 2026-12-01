@@ -165,6 +165,11 @@ extension type CoreController._(CoreHandlerInterface _interface)
     if (preloadInvoke == null) {
       return _interface.setupConfig(params);
     }
+    if (params.protectConnection) {
+      await _interface.setupConfig(params);
+      await preloadInvoke();
+      return;
+    }
     await (_interface.setupConfig(params), preloadInvoke()).wait;
   }
 

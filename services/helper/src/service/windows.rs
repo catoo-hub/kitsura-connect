@@ -42,7 +42,7 @@ pub fn main() -> Result<()> {
     match service_command(std::env::args_os().skip(1))? {
         ServiceCommand::Run { owner_sid } => start_service(owner_sid).map_err(Into::into),
         ServiceCommand::Install { owner_pid } => install_service(owner_pid),
-        ServiceCommand::Uninstall => uninstall_service(),
+        ServiceCommand::Uninstall { keep_guard } => uninstall_service(keep_guard),
     }
 }
 
@@ -198,10 +198,18 @@ fn crash_recovery() -> ServiceFailureActions {
     }
 }
 
-fn uninstall_service() -> Result<()> {
+fn uninstall_service(keep_guard: bool) -> Result<()> {
     let manager = ServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT)
         .context("open Windows service manager")?;
-    remove_existing_service(&manager)
+    remove_existing_service(&manager)?;
+    #[cfg(not(test))]
+    if !keep_guard {
+        super::guard_windows::remove_policy_on_uninstall()
+            .context("remove this app's network guard")?;
+    }
+    #[cfg(test)]
+    let _ = keep_guard;
+    Ok(())
 }
 
 fn remove_existing_service(manager: &ServiceManager) -> Result<()> {

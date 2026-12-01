@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fl_clash/common/app_localizations.dart';
+import 'package:fl_clash/common/exception.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/desktop/model.dart';
 import 'package:fl_clash/core/interface.dart';
@@ -9,6 +10,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/connection_protection.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/state.dart';
@@ -20,6 +22,13 @@ import 'package:riverpod/riverpod.dart';
 import '../helpers/test_profiles.dart';
 
 class _MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
+
+final _legacyNetworkOverrides = [
+  patchClashConfigProvider.overrideWithBuild(
+    (_, _) => const PatchClashConfig(tun: Tun(enable: false)),
+  ),
+  connectionProtectionEnabledProvider.overrideWithValue(false),
+];
 
 void main() {
   group('ProfilesAction', () {
@@ -294,6 +303,7 @@ void main() {
       when(core.reportNetworkChange).thenAnswer((_) async => true);
       final container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
         ],
       );
@@ -315,7 +325,10 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
       loadAppLocalizations(const Locale('en'));
       final container = ProviderContainer(
-        overrides: [coreActionProvider.overrideWith(_TestCoreAction.new)],
+        overrides: [
+          ..._legacyNetworkOverrides,
+          coreActionProvider.overrideWith(_TestCoreAction.new),
+        ],
       );
       addTearDown(container.dispose);
       final coreAction =
@@ -335,6 +348,7 @@ void main() {
     test('applies the profile after restarting a stopped core', () async {
       final container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreActionProvider.overrideWith(_TestCoreAction.new),
           setupActionProvider.overrideWith(_TestSetupAction.new),
         ],
@@ -357,6 +371,7 @@ void main() {
       () async {
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             coreActionProvider.overrideWith(_TestCoreAction.new),
             setupActionProvider.overrideWith(_TestSetupAction.new),
           ],
@@ -381,6 +396,7 @@ void main() {
       () async {
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             coreActionProvider.overrideWith(_TestCoreAction.new),
             setupActionProvider.overrideWith(_TestSetupAction.new),
           ],
@@ -403,6 +419,7 @@ void main() {
     test('a restart resumes a run a lost Core session ended', () async {
       final container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreActionProvider.overrideWith(_TestCoreAction.new),
           setupActionProvider.overrideWith(_TestSetupAction.new),
         ],
@@ -425,6 +442,7 @@ void main() {
       () async {
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             coreActionProvider.overrideWith(_TestCoreAction.new),
             setupActionProvider.overrideWith(_TestSetupAction.new),
             commonActionProvider.overrideWith(_RaceCommonAction.new),
@@ -452,6 +470,7 @@ void main() {
       () async {
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             coreActionProvider.overrideWith(_TestCoreAction.new),
             setupActionProvider.overrideWith(_TestSetupAction.new),
           ],
@@ -479,6 +498,7 @@ void main() {
     test('reapplies the latest request without restarting twice', () async {
       final container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreActionProvider.overrideWith(_TestCoreAction.new),
           setupActionProvider.overrideWith(_TestSetupAction.new),
         ],
@@ -511,6 +531,7 @@ void main() {
     test('surfaces a failed restart to its caller as a rejection', () async {
       final container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreActionProvider.overrideWith(_TestCoreAction.new),
           setupActionProvider.overrideWith(_TestSetupAction.new),
         ],
@@ -538,7 +559,10 @@ void main() {
       'startCore leaves status and initCore to the superseding operation',
       () async {
         final container = ProviderContainer(
-          overrides: [coreActionProvider.overrideWith(_TestCoreAction.new)],
+          overrides: [
+            ..._legacyNetworkOverrides,
+            coreActionProvider.overrideWith(_TestCoreAction.new),
+          ],
         );
         addTearDown(container.dispose);
         final coreAction =
@@ -557,7 +581,10 @@ void main() {
 
     test('startCore treats a coalesced outcome as applied', () async {
       final container = ProviderContainer(
-        overrides: [coreActionProvider.overrideWith(_TestCoreAction.new)],
+        overrides: [
+          ..._legacyNetworkOverrides,
+          coreActionProvider.overrideWith(_TestCoreAction.new),
+        ],
       );
       addTearDown(container.dispose);
       final coreAction =
@@ -578,6 +605,7 @@ void main() {
       () async {
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             coreActionProvider.overrideWith(_TestCoreAction.new),
             setupActionProvider.overrideWith(_TestSetupAction.new),
           ],
@@ -608,6 +636,7 @@ void main() {
     test('restartCore treats a coalesced outcome as applied', () async {
       final container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreActionProvider.overrideWith(_TestCoreAction.new),
           setupActionProvider.overrideWith(_TestSetupAction.new),
         ],
@@ -636,6 +665,7 @@ void main() {
         final startCompleter = Completer<bool>();
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             initProvider.overrideWithBuild((_, _) => true),
             commonActionProvider.overrideWith(_RaceCommonAction.new),
             setupActionProvider.overrideWith(_RaceSetupAction.new),
@@ -666,6 +696,7 @@ void main() {
         final stopCompleter = Completer<bool>();
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             initProvider.overrideWithBuild((_, _) => true),
             commonActionProvider.overrideWith(_RaceCommonAction.new),
             setupActionProvider.overrideWith(_RaceSetupAction.new),
@@ -703,6 +734,7 @@ void main() {
         final startCompleter = Completer<bool>();
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             initProvider.overrideWithBuild((_, _) => true),
             commonActionProvider.overrideWith(_RaceCommonAction.new),
             setupActionProvider.overrideWith(_RaceSetupAction.new),
@@ -739,6 +771,7 @@ void main() {
         final startCompleter = Completer<bool>();
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             initProvider.overrideWithBuild((_, _) => true),
             commonActionProvider.overrideWith(_RaceCommonAction.new),
             setupActionProvider.overrideWith(_RaceSetupAction.new),
@@ -750,7 +783,9 @@ void main() {
         action.startCompleter = startCompleter;
 
         final firstStart = action.setRunning(true);
-        await Future<void>.delayed(Duration.zero);
+        while (action.transitions.isEmpty) {
+          await Future<void>.delayed(Duration.zero);
+        }
         final stop = action.setRunning(false);
         final latestStart = action.setRunning(true);
 
@@ -768,6 +803,7 @@ void main() {
       test('stale initialization cannot start after a newer stop', () async {
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             initProvider.overrideWithBuild((_, _) => true),
             commonActionProvider.overrideWith(_RaceCommonAction.new),
             setupActionProvider.overrideWith(_InitializingSetupAction.new),
@@ -797,6 +833,7 @@ void main() {
         () async {
           final container = ProviderContainer(
             overrides: [
+              ..._legacyNetworkOverrides,
               initProvider.overrideWithBuild((_, _) => true),
               suspendProvider.overrideWithValue(true),
               commonActionProvider.overrideWith(_RaceCommonAction.new),
@@ -826,6 +863,7 @@ void main() {
         late _RestartRecordingCoreAction coreAction;
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             setupActionProvider.overrideWith(() {
               setupAction = _AuthorizationSetupAction([AuthorizeCode.success]);
               return setupAction;
@@ -861,6 +899,7 @@ void main() {
         late _RestartRecordingCoreAction coreAction;
         final container = ProviderContainer(
           overrides: [
+            ..._legacyNetworkOverrides,
             currentProfileProvider.overrideWithValue(null),
             setupActionProvider.overrideWith(() {
               setupAction = _AuthorizationSetupAction([AuthorizeCode.success]);
@@ -891,6 +930,7 @@ void main() {
       late _HandoffSetupAction setupAction;
       final container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           coreActionProvider.overrideWith(_TestCoreAction.new),
           setupActionProvider.overrideWith(() {
             setupAction = _HandoffSetupAction([AuthorizeCode.success]);
@@ -923,6 +963,7 @@ void main() {
       late _AuthorizationSetupAction setupAction;
       final container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           currentProfileProvider.overrideWithValue(null),
           setupActionProvider.overrideWith(() {
             setupAction = _AuthorizationSetupAction([AuthorizeCode.success]);
@@ -954,6 +995,7 @@ void main() {
       late _AuthorizationSetupAction setupAction;
       final container = ProviderContainer(
         overrides: [
+          ..._legacyNetworkOverrides,
           setupActionProvider.overrideWith(() {
             setupAction = _AuthorizationSetupAction([], pending: pending);
             return setupAction;
@@ -976,35 +1018,39 @@ void main() {
       expect(await first, isFalse);
     });
 
-    test('a failed authorization leaves tun and system DNS off', () async {
-      TestWidgetsFlutterBinding.ensureInitialized();
-      loadAppLocalizations(const Locale('en'));
-      late _AuthorizationSetupAction setupAction;
-      final container = ProviderContainer(
-        overrides: [
-          setupActionProvider.overrideWith(() {
-            setupAction = _AuthorizationSetupAction([AuthorizeCode.error]);
-            return setupAction;
-          }),
-        ],
-      );
-      addTearDown(container.dispose);
-      container
-          .read(patchClashConfigProvider.notifier)
-          .update((state) => state.copyWith.tun(enable: true));
-      container.read(setupActionProvider);
+    test(
+      'a failed authorization preserves tun and reports the failure',
+      () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        loadAppLocalizations(const Locale('en'));
+        late _AuthorizationSetupAction setupAction;
+        final container = ProviderContainer(
+          overrides: [
+            ..._legacyNetworkOverrides,
+            setupActionProvider.overrideWith(() {
+              setupAction = _AuthorizationSetupAction([AuthorizeCode.error]);
+              return setupAction;
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+        container
+            .read(patchClashConfigProvider.notifier)
+            .update((state) => state.copyWith.tun(enable: true));
+        container.read(setupActionProvider);
 
-      expect(await setupAction.requestAdmin(true), isTrue);
-
-      expect(container.read(patchClashConfigProvider).tun.enable, isFalse);
-      expect(
-        await setupAction.requestAdmin(
-          container.read(patchClashConfigProvider).tun.enable,
-        ),
-        isTrue,
-      );
-      expect(setupAction.authorizationRequestCount, 1);
-    });
+        await expectLater(
+          setupAction.requestAdmin(true),
+          throwsA(isA<MessageException>()),
+        );
+        expect(container.read(patchClashConfigProvider).tun.enable, isTrue);
+        expect(
+          container.read(authorizedTunEnableProvider),
+          TunAuthorizationState.none,
+        );
+        expect(setupAction.authorizationRequestCount, 1);
+      },
+    );
   });
 }
 

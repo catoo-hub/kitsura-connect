@@ -40,25 +40,31 @@ class SystemAction extends _$SystemAction {
   }
 
   @protected
-  Duration get exitWatchdogDuration => const Duration(seconds: 3);
+  Duration get exitWatchdogDuration => Duration(
+    seconds: system.isWindows && !ref.read(safeModeProvider) ? 60 : 3,
+  );
 
   @protected
   Future<void> cleanupExitResources(bool needSave) async {
-    final saveOperation = needSave ? _savePreferencesSafely() : null;
-    final tray = trayPort;
-    if (tray != null) {
-      await tray.shutdown().onError<Object>((error, stackTrace) {
-        commonPrint.log(
-          'Tray shutdown failed: ${compactError(error)}',
-          logLevel: LogLevel.error,
-        );
-      });
+    try {
+      await ref.read(setupActionProvider.notifier).prepareExit();
+    } finally {
+      final saveOperation = needSave ? _savePreferencesSafely() : null;
+      final tray = trayPort;
+      if (tray != null) {
+        await tray.shutdown().onError<Object>((error, stackTrace) {
+          commonPrint.log(
+            'Tray shutdown failed: ${compactError(error)}',
+            logLevel: LogLevel.error,
+          );
+        });
+      }
+      await Future.wait([
+        ?saveOperation,
+        bootGuard.markClosed(),
+        ?systemProxyQueue?.close(),
+      ]);
     }
-    await Future.wait([
-      ?saveOperation,
-      bootGuard.markClosed(),
-      ?systemProxyQueue?.close(),
-    ]);
   }
 
   Future<void> _savePreferencesSafely() async {

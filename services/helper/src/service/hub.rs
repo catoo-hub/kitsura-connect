@@ -50,7 +50,7 @@ const CORE_SOCKET_PREFIX: &str = "/tmp/FlClashSocket_";
 const CORE_SOCKET_SUFFIX: &str = ".sock";
 const PROTOCOL_VERSION_HEADER: &str = "x-flclash-helper-protocol";
 #[cfg(windows)]
-const PROTOCOL_VERSION: &str = "8";
+const PROTOCOL_VERSION: &str = "9";
 #[cfg(not(windows))]
 const PROTOCOL_VERSION: &str = "6";
 const EXPECTED_CORE_SHA256: &str = env!("CORE_SHA256");
@@ -59,6 +59,40 @@ const MAX_REQUEST_BODY_BYTES: u64 = 4096;
 const CORE_EXIT_TIMEOUT: Duration = Duration::from_millis(1500);
 const CORE_GRACEFUL_EXIT_TIMEOUT: Duration = Duration::from_millis(3000);
 const CORE_EXIT_POLL_INTERVAL: Duration = Duration::from_millis(20);
+
+#[cfg(windows)]
+static NETWORK_GUARD: Lazy<Mutex<Option<super::guard::GuardService>>> =
+    Lazy::new(|| Mutex::new(None));
+
+#[cfg(windows)]
+pub(super) fn initialize_network_guard(owner_sid: String) -> anyhow::Result<()> {
+    #[cfg(not(test))]
+    {
+        let backend = super::guard_windows::WindowsGuardBackend::new(owner_sid, core_path()?)?;
+        let mut service = super::guard::GuardService::new(Box::new(backend));
+        service
+            .recover()
+            .map_err(|error| anyhow::anyhow!("{}: {}", error.code, error.message))?;
+        *lock_surviving_poison(&NETWORK_GUARD) = Some(service);
+    }
+    #[cfg(test)]
+    let _ = owner_sid;
+    Ok(())
+}
+
+fn guard_core_lost(session_id: &str) {
+    #[cfg(windows)]
+    if let Some(guard) = lock_surviving_poison(&NETWORK_GUARD).as_mut() {
+        if let Err(error) = guard.core_lost(session_id) {
+            log_message(format!(
+                "Network guard retained after Core exit: {}",
+                error.message
+            ));
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = session_id;
+}
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 #[serde(deny_unknown_fields)]
@@ -375,6 +409,7 @@ fn reap_exited_core(session_id: &str) {
             match core.child.try_wait() {
                 Ok(Some(status)) => {
                     log_message(format!("Core exited on its own: {status}"));
+                    guard_core_lost(session_id);
                     *managed = None;
                     return;
                 }
@@ -394,6 +429,7 @@ fn release_managed_core(managed: &mut Option<ManagedCore>) -> Result<(), Error> 
         return Ok(());
     };
     core.terminate()?;
+    guard_core_lost(&core.session_id);
     *managed = None;
     Ok(())
 }
@@ -677,6 +713,78 @@ async fn ping_request(ping_params: PingParams) -> Result<warp::reply::Response, 
         }))
 }
 
+#[cfg(windows)]
+fn guard_response(
+    command: Option<(super::guard::Command, super::guard::GuardParams)>,
+) -> warp::reply::Response {
+    let mut managed = lock_surviving_poison(&MANAGED_CORE);
+    let active_session = managed.as_mut().and_then(|core| {
+        core.child
+            .try_wait()
+            .ok()
+            .filter(Option::is_none)
+            .map(|_| core.session_id.as_str())
+    });
+    let mut guard = lock_surviving_poison(&NETWORK_GUARD);
+    let Some(guard) = guard.as_mut() else {
+        return error_response(
+            "guardUnavailable",
+            "Network guard requires the Windows Helper service",
+            StatusCode::SERVICE_UNAVAILABLE,
+        );
+    };
+    let result = if let Some((command, params)) = command {
+        let verified = if matches!(
+            command,
+            super::guard::Command::Arm | super::guard::Command::Refresh
+        ) {
+            match VerifiedCore::open() {
+                Ok(core) => Some(core),
+                Err(error) => {
+                    return error_response(
+                        "coreVerificationFailed",
+                        error.to_string(),
+                        StatusCode::CONFLICT,
+                    )
+                }
+            }
+        } else {
+            None
+        };
+        let result = guard.execute(command, params, active_session);
+        drop(verified);
+        result
+    } else {
+        guard.status(active_session)
+    };
+    match result {
+        Ok(status) => json_response(&status, StatusCode::OK),
+        Err(error) => {
+            let status = match error.code {
+                "guardRevisionMismatch" | "guardSessionMismatch" => StatusCode::CONFLICT,
+                "invalidRequest" => StatusCode::BAD_REQUEST,
+                _ => StatusCode::SERVICE_UNAVAILABLE,
+            };
+            error_response(error.code, error.message, status)
+        }
+    }
+}
+
+#[cfg(windows)]
+async fn guard_request(
+    command: Option<(super::guard::Command, super::guard::GuardParams)>,
+) -> Result<warp::reply::Response, Infallible> {
+    Ok(tokio::task::spawn_blocking(move || guard_response(command))
+        .await
+        .unwrap_or_else(|error| {
+            error_response(
+                "guardUnavailable",
+                format!("Network guard task failed: {error}"),
+                StatusCode::SERVICE_UNAVAILABLE,
+            )
+        }))
+}
+
 async fn handle_rejection(rejection: Rejection) -> Result<warp::reply::Response, Infallible> {
     if rejection.find::<ForbiddenClient>().is_some() {
         return Ok(warp::reply::with_header(
@@ -809,9 +917,28 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .and(warp::get())
         .map(get_logs);
 
-    native_client
-        .and(api_ping.or(api_start).or(api_stop).or(api_logs))
-        .recover(handle_rejection)
+    let api = api_ping.or(api_start).or(api_stop).or(api_logs);
+    #[cfg(windows)]
+    let api = {
+        use super::guard::{Command, GuardParams};
+        let status = warp::path!("guard" / "status")
+            .and(warp::get())
+            .and_then(|| guard_request(None));
+        let mutation = |name, command| {
+            warp::path("guard")
+                .and(warp::path(name))
+                .and(warp::path::end())
+                .and(warp::post())
+                .and(warp::body::content_length_limit(MAX_REQUEST_BODY_BYTES))
+                .and(warp::body::json())
+                .and_then(move |params: GuardParams| guard_request(Some((command, params))))
+        };
+        api.or(status)
+            .or(mutation("arm", Command::Arm))
+            .or(mutation("refresh", Command::Refresh))
+            .or(mutation("disarm", Command::Disarm))
+    };
+    native_client.and(api).recover(handle_rejection)
 }
 
 pub(super) fn ensure_core_sha256_configured() -> anyhow::Result<()> {
@@ -920,7 +1047,7 @@ mod tests {
 
     #[test]
     fn protocol_uses_lowercase_session_ownership() {
-        assert_eq!(PROTOCOL_VERSION, if cfg!(windows) { "8" } else { "6" });
+        assert_eq!(PROTOCOL_VERSION, if cfg!(windows) { "9" } else { "6" });
         assert!(is_valid_session_id("0123456789abcdef0123456789abcdef"));
         assert!(!is_valid_session_id("ABCDEF0123456789abcdef0123456789"));
         assert!(!is_valid_session_id("0123456789abcdef"));
@@ -996,6 +1123,58 @@ mod tests {
             .await;
 
         assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
+    }
+
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn guard_routes_require_a_bounded_cas_request_and_reject_browser_origins() {
+        for path in ["/guard/arm", "/guard/refresh", "/guard/disarm"] {
+            let missing_revision = warp::test::request()
+                .method("POST")
+                .path(path)
+                .json(&serde_json::json!({"sessionId": null}))
+                .reply(&routes())
+                .await;
+            assert_eq!(missing_revision.status(), StatusCode::BAD_REQUEST);
+            let unknown_field = warp::test::request().method("POST").path(path)
+                .json(&serde_json::json!({"sessionId": null, "expectedRevision": 0, "allowDns": true})).reply(&routes()).await;
+            assert_eq!(unknown_field.status(), StatusCode::BAD_REQUEST);
+            let browser = warp::test::request()
+                .method("POST")
+                .path(path)
+                .header("origin", "https://example.org")
+                .json(&serde_json::json!({"sessionId": null, "expectedRevision": 0}))
+                .reply(&routes())
+                .await;
+            assert_eq!(browser.status(), StatusCode::FORBIDDEN);
+            let oversized = warp::test::request()
+                .method("POST")
+                .path(path)
+                .body("x".repeat(4097))
+                .reply(&routes())
+                .await;
+            assert_eq!(oversized.status(), StatusCode::PAYLOAD_TOO_LARGE);
+        }
+        let browser = warp::test::request()
+            .method("GET")
+            .path("/guard/status")
+            .header("origin", "https://example.org")
+            .reply(&routes())
+            .await;
+        assert_eq!(browser.status(), StatusCode::FORBIDDEN);
+    }
+
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn guard_status_cannot_claim_protection_without_service_initialization() {
+        let response = warp::test::request()
+            .method("GET")
+            .path("/guard/status")
+            .reply(&routes())
+            .await;
+        assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+        let body: serde_json::Value = serde_json::from_slice(response.body()).unwrap();
+        assert_eq!(body["code"], "guardUnavailable");
     }
 
     #[tokio::test]

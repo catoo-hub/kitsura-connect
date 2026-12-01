@@ -28,6 +28,12 @@ diff --git a/sample.txt b/sample.txt
     File('${root.path}/core/patches/mihomo-alpha.patch').writeAsStringSync(
       patch.readAsStringSync().replaceAll('sample.txt', 'alpha.txt'),
     );
+    File('${core.path}/protection.txt').writeAsStringSync('before\n');
+    File(
+      '${root.path}/core/patches/protected-connection.patch',
+    ).writeAsStringSync(
+      patch.readAsStringSync().replaceAll('sample.txt', 'protection.txt'),
+    );
 
     applyCorePatches(root);
     expect(target.readAsLinesSync(), ['after']);

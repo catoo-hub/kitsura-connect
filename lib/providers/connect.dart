@@ -1,5 +1,7 @@
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/providers/connection_protection.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/connect.g.dart';
@@ -23,6 +25,15 @@ class ConnectReady extends _$ConnectReady {
         !route.live ||
         !route.proxied) {
       return false;
+    }
+    if (platform == SupportPlatform.Windows) {
+      final tun = ref.watch(
+        patchClashConfigProvider.select((config) => config.tun.enable),
+      );
+      final protected = ref.watch(connectionProtectionEnabledProvider);
+      final guard = ref.watch(connectionGuardProvider);
+      if (tun && !route.tunReady) return false;
+      if (protected && (!guard.armed || !guard.interfaceReady)) return false;
     }
     if (platform != SupportPlatform.Android) return true;
     ref.listen(runTimeProvider, (_, _) {

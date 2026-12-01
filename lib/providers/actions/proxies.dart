@@ -123,9 +123,7 @@ class ProxiesAction extends _$ProxiesAction {
           final testUrl = ref.read(
             patchClashConfigProvider.select((state) => state.testUrl),
           );
-          final selectedMap = ref.read(
-            currentProfileProvider.select((state) => state?.selectedMap ?? {}),
-          );
+          final selectedMap = ref.read(selectedMapProvider);
           try {
             return await _core.getProxiesGroups(
               selectedMap: selectedMap,
@@ -203,6 +201,13 @@ class ProxiesAction extends _$ProxiesAction {
         level: BannerLevel.error,
       );
       return;
+    }
+    if (groupName == GroupName.GLOBAL.name) {
+      ref
+          .read(networkSettingProvider.notifier)
+          .update(
+            (state) => state.copyWith(directLocation: proxyName == 'DIRECT'),
+          );
     }
     if (!result.changed) {
       return;

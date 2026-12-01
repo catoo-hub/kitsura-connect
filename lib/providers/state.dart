@@ -19,6 +19,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'app.dart';
 import 'config.dart';
+import 'connection_protection.dart';
 import 'core.dart';
 import 'database.dart';
 import 'mitm.dart';

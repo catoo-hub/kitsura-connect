@@ -1252,5 +1252,15 @@
   "hwidDeviceLimitReached": "Se ha alcanzado el límite de dispositivos de la suscripción. Elimina un dispositivo que no uses desde tu cuenta o contacta con soporte.",
   "hwidNotAccepted": "El servidor de suscripción no aceptó el HWID del dispositivo. Revisa el enlace de suscripción o contacta con soporte.",
   "subscriptionRedirectError": "No se pudo seguir la redirección de la suscripción de forma segura. Usa el enlace HTTPS final de la suscripción.",
-  "subscriptionRequiresHttps": "Usa un enlace de suscripción HTTPS para proteger el ID de tu dispositivo."
+  "subscriptionRequiresHttps": "Usa un enlace de suscripción HTTPS para proteger el ID de tu dispositivo.",
+  "connectionProtection": "Bloquear Internet si falla la VPN",
+  "connectionProtectionDescription": "Puedes desactivar el bloqueo sin desactivar la VPN ni TUN. Desconectar restaura la conexión habitual.",
+  "protectionRequiresTun": "Activa TUN primero. La protección ante cortes no funciona sin él.",
+  "protectionRequiresHelper": "Esta protección requiere el servicio del sistema Kitsura. Reinstala la aplicación con permisos de administrador.",
+  "protectionUnavailable": "La protección de la conexión no está disponible. No se inició la conexión.",
+  "protectionBlocked": "Internet está bloqueado porque la VPN no está disponible. Vuelve a conectarte o desbloquea Internet.",
+  "unblockInternet": "Desbloquear Internet",
+  "directConnection": "Sin VPN",
+  "directConnectionDescription": "Conexión directa. Los sitios web pueden ver tu dirección IP habitual.",
+  "tunModeDesc": "Enviar las conexiones del dispositivo a través de Kitsura, incluidas las aplicaciones que no usan el proxy del sistema."
 }

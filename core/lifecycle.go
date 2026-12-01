@@ -44,29 +44,42 @@ func setRunning(running bool) {
 	isRunning.Store(running)
 }
 
-func handleStartListener() {
+func handleStartListener() error {
 	configMu.Lock()
 	defer configMu.Unlock()
 	setRunning(true)
-	updateListeners(currentConfig)
+	err := updateListeners(currentConfig)
 	resolver.ResetConnection()
 	// A probe already out left before the TUN routes and over the DNS
 	// connections just dropped, so its answer must not stand for this route.
 	bumpRouteEpoch()
+	return err
 }
 
 func handleStopListener() {
 	configMu.Lock()
 	defer configMu.Unlock()
 	setRunning(false)
+	tunReady.Store(false)
+	if connectionProtected.Load() {
+		invalidateDirectConnections()
+		handleCloseConnections()
+	}
 	listener.StopListener()
 	resolver.ResetConnection()
 	bumpRouteEpoch()
 }
 
-func updateListeners(cfg *config.Config) {
+var recreateTun = listener.ReCreateTun
+
+func updateListeners(cfg *config.Config) error {
+	if cfg == nil && connectionProtected.Load() {
+		setRunning(false)
+		tunReady.Store(false)
+		return errConfigNotApplied
+	}
 	if cfg == nil || !isRunning.Load() {
-		return
+		return nil
 	}
 	general := cfg.General
 	listener.PatchInboundListeners(cfg.Listeners, tunnel.Tunnel, true)
@@ -86,8 +99,17 @@ func updateListeners(cfg *config.Config) {
 	listener.ReCreateVmess(general.VmessConfig, tunnel.Tunnel)
 	listener.ReCreateTuic(general.TuicServer, tunnel.Tunnel)
 	if !features.Android {
-		listener.ReCreateTun(general.Tun, tunnel.Tunnel)
+		tunReady.Store(false)
+		if err := recreateTun(general.Tun, tunnel.Tunnel); err != nil {
+			setRunning(false)
+			invalidateDirectConnections()
+			handleCloseConnections()
+			listener.StopListener()
+			return &MethodError{Code: "tun_start_failed", Message: err.Error()}
+		}
+		tunReady.Store(general.Tun.Enable)
 	}
+	return nil
 }
 
 func handleShutdown() {
@@ -96,9 +118,13 @@ func handleShutdown() {
 
 	configMu.Lock()
 	setRunning(false)
+	tunReady.Store(false)
+	invalidateDirectConnections()
 	listener.StopListener()
 	updater.StopGeoUpdater()
 	executor.Shutdown()
+	connectionProtected.Store(false)
+	protectedDirectAllowed.Store(false)
 	currentConfig = nil
 	isInit.Store(false)
 	configMu.Unlock()

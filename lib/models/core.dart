@@ -12,6 +12,8 @@ abstract class SetupParams with _$SetupParams {
     @JsonKey(includeIfNull: false) SetupBase? base,
     @JsonKey(name: 'selected-map') required Map<String, String> selectedMap,
     required CoreOptions options,
+    @JsonKey(name: 'protect-connection') @Default(false) bool protectConnection,
+    @JsonKey(name: 'allow-direct') @Default(false) bool allowDirect,
   }) = _SetupParams;
 
   factory SetupParams.fromJson(Map<String, dynamic> json) =>
@@ -456,6 +458,7 @@ abstract class RouteSnapshot with _$RouteSnapshot {
     @JsonKey(name: 'core-epoch') @Default(0) int coreEpoch,
     @JsonKey(name: 'route-version') @Default(0) int routeVersion,
     @Default(false) bool running,
+    @JsonKey(name: 'tun-ready') @Default(false) bool tunReady,
   }) = _RouteSnapshot;
 
   factory RouteSnapshot.fromJson(Map<String, Object?> json) =>

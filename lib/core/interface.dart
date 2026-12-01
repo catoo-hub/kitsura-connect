@@ -19,6 +19,19 @@ abstract class CoreHandlerInterface {
 
   Future<CoreLifecycleResult> close();
 
+  Future<ConnectionGuardState> connectionGuardStatus() async =>
+      const ConnectionGuardState();
+
+  Future<ConnectionGuardState> prepareConnectionGuard() => Future.error(
+    UnsupportedError('Connection protection requires Windows Helper'),
+  );
+
+  Future<ConnectionGuardState> refreshConnectionGuard() =>
+      connectionGuardStatus();
+
+  Future<ConnectionGuardState> releaseConnectionGuard() =>
+      connectionGuardStatus();
+
   Future<Object?> invokeMethod({
     required CoreMethod method,
     Object? arguments,

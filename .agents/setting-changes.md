@@ -51,12 +51,16 @@ Prefer update whenever Go has a setter for the setting, because an apply reloads
 ## Apply
 
 `CoreManager` answers each change of `setupPatchProvider` with `applyProfileDebounce(silence: true)`. That call
-rebuilds the profile YAML and hands it to Go's `applyConfig` through `setupConfig`. The provider holds three values:
+rebuilds the profile YAML and hands it to Go's `applyConfig` through `setupConfig`. The provider holds these values:
 
 - `PatchClashConfig.setupOnly`: the config with every field that update carries reset to its default.
 - `NetworkProps.appendSystemDns`.
 - `NetworkProps.bypassPrivateRoute` on desktop, where the task adds the private ranges to the TUN's final
   `route-exclude-address`.
+- Effective Windows connection protection (`NetworkProps.connectionProtection` with TUN enabled, outside safe mode).
+  `SetupParams.protectConnection` applies the protected runtime profile and coordinates the Helper guard. Disabling
+  it retires the TUN permit and stops listeners before changing the profile; only the latest setting can resume and
+  release the guard. Explicit `DIRECT` selection is recorded after a successful RPC in `NetworkProps.directLocation`.
 
 A change to anything else in `PatchClashConfig` therefore reaches it. Today that is the DNS, TUN and general overrides
 (`dns`, `dnsOverrideKeys`, `tunOverride`, `tunOverrideKeys`, `generalOverrideKeys`, `geodata-loader`), `hosts`, the
@@ -78,9 +82,9 @@ A page waits for its own close to apply only behind a save or an apply-now butto
 (`EditViewState`: Hosts, bypass domains, route addresses, DNS lists and policies, sniff ports) hand their entries back
 through their save button alone, and leaving with unsaved entries asks first.
 
-An apply without `force` sends nothing when the md5 of the generated YAML has not changed. A value that only
-`SetupParams` carries never changes the YAML, so this path does not deliver it; `CoreOptions` reach a running Core
-through the update path instead.
+An apply without `force` sends nothing only when both the generated YAML digest and non-selection `SetupParams`
+match the last successful apply. This delivers protection changes even when the subscription YAML stays identical.
+`CoreOptions` also reach a running Core through the update path.
 
 Profile content does not go through `setupPatchProvider`. `setupStateProvider` reads rules, groups and scripts from the
 database once instead of watching them. Content is applied explicitly by whatever changes it:

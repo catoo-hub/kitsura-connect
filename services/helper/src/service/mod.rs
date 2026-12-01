@@ -1,3 +1,7 @@
+#[cfg(any(windows, test))]
+mod guard;
+#[cfg(all(windows, not(test)))]
+mod guard_windows;
 pub mod hub;
 #[cfg(target_os = "linux")]
 pub mod linux;

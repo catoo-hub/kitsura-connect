@@ -1252,5 +1252,15 @@
   "hwidDeviceLimitReached": "La limite d’appareils de l’abonnement est atteinte. Supprimez un appareil inutilisé dans votre espace client ou contactez l’assistance.",
   "hwidNotAccepted": "Le serveur d’abonnement n’a pas accepté le HWID de l’appareil. Vérifiez le lien d’abonnement ou contactez l’assistance.",
   "subscriptionRedirectError": "Impossible de suivre la redirection de l’abonnement en toute sécurité. Utilisez le lien HTTPS final de l’abonnement.",
-  "subscriptionRequiresHttps": "Utilisez un lien d’abonnement HTTPS pour protéger l’identifiant de votre appareil."
+  "subscriptionRequiresHttps": "Utilisez un lien d’abonnement HTTPS pour protéger l’identifiant de votre appareil.",
+  "connectionProtection": "Bloquer Internet si le VPN tombe en panne",
+  "connectionProtectionDescription": "Vous pouvez désactiver ce blocage en gardant le VPN et TUN actifs. Déconnecter rétablit la connexion habituelle.",
+  "protectionRequiresTun": "Activez d’abord TUN. La protection en cas de coupure ne fonctionne pas sans lui.",
+  "protectionRequiresHelper": "Cette protection nécessite le service système Kitsura. Réinstallez l’application avec les droits administrateur.",
+  "protectionUnavailable": "La protection de la connexion est indisponible. La connexion n’a pas été démarrée.",
+  "protectionBlocked": "Internet est bloqué car le VPN est indisponible. Reconnectez-vous ou débloquez Internet.",
+  "unblockInternet": "Débloquer Internet",
+  "directConnection": "Sans VPN",
+  "directConnectionDescription": "Connexion directe. Les sites voient votre adresse IP habituelle.",
+  "tunModeDesc": "Faire passer les connexions de l’appareil par Kitsura, y compris les applications qui n’utilisent pas le proxy système."
 }

@@ -447,15 +447,27 @@ begin
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-procedure UnregisterHelperService;
+function UnregisterHelperService(KeepGuard: Boolean): Boolean;
 var
-  HelperPath: String;
+  HelperPath, Arguments: String;
   ResultCode: Integer;
 begin
-  HelperPath := ExpandConstant('{app}\\KitsuraConnectHelperService.exe');
+  Result := True;
+  if KeepGuard then
+  begin
+    ExtractTemporaryFile('KitsuraConnectHelperService.exe');
+    HelperPath := ExpandConstant('{tmp}\\KitsuraConnectHelperService.exe');
+    Arguments := 'uninstall --keep-guard';
+  end
+  else
+  begin
+    HelperPath := ExpandConstant('{app}\\KitsuraConnectHelperService.exe');
+    Arguments := 'uninstall';
+  end;
   if FileExists(HelperPath) then
   begin
-    Exec(HelperPath, 'uninstall', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    Result := Exec(HelperPath, Arguments, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    Result := Result and (ResultCode = 0);
   end;
 end;
 
@@ -503,7 +515,11 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   WaitForUpdatingApp;
-  UnregisterHelperService;
+  if not UnregisterHelperService(True) then
+  begin
+    Result := CustomMessage('StopHelperFailed');
+    Exit;
+  end;
   KillProcesses;
   Result := '';
 end;
@@ -518,7 +534,12 @@ end;
 
 function InitializeUninstall(): Boolean;
 begin
-  UnregisterHelperService;
+  Result := UnregisterHelperService(False);
+  if not Result then
+  begin
+    MsgBox(CustomMessage('StopHelperFailed'), mbError, MB_OK);
+    Exit;
+  end;
   KillProcesses;
   ClearStaleProxy;
   Result := True;
@@ -558,6 +579,7 @@ english.CloseSetup=Close
 english.LaunchAction=Launch Kitsura
 english.FinishedHeading=You're all set
 english.FinishedBody=Kitsura Connect is installed and ready to go.
+english.StopHelperFailed=Could not stop the Kitsura service safely. Restart Windows and try again.
 russian.RemoveUserData=Также удалить профили и настройки?
 russian.SetupSubtitle=Установка
 russian.InstallFolder=Папка установки
@@ -566,6 +588,7 @@ russian.CloseSetup=Закрыть
 russian.LaunchAction=Запустить Kitsura
 russian.FinishedHeading=Всё готово
 russian.FinishedBody=Kitsura Connect установлен и готов к работе.
+russian.StopHelperFailed=Не удалось безопасно остановить службу Kitsura. Перезагрузите Windows и повторите попытку.
 chineseSimplified.RemoveUserData=同时删除配置和设置？
 chineseSimplified.SetupSubtitle=安装
 chineseSimplified.InstallFolder=安装文件夹
@@ -574,12 +597,14 @@ chineseSimplified.CloseSetup=关闭
 chineseSimplified.LaunchAction=启动 Kitsura
 chineseSimplified.FinishedHeading=安装完成
 chineseSimplified.FinishedBody=Kitsura Connect 已安装，可以开始使用。
+chineseSimplified.StopHelperFailed=无法安全停止 Kitsura 服务。请重启 Windows 后重试。
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 [Files]
 Source: "{{SETUP_ICON_FILE}}"; DestName: "kitsura.ico"; Flags: dontcopy
-Source: "{{SOURCE_DIR}}\\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{{SOURCE_DIR}}\\KitsuraConnectHelperService.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{{SOURCE_DIR}}\\*"; DestDir: "{app}"; Excludes: "KitsuraConnectHelperService.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]

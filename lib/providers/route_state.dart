@@ -23,6 +23,7 @@ class RouteState {
     this.routeVersion = 0,
     this.hostEpoch = 0,
     this.proxied = false,
+    this.tunReady = false,
     this.synced = false,
     this.live = false,
     this.resumes = 0,
@@ -33,6 +34,7 @@ class RouteState {
   final int routeVersion;
   final int hostEpoch;
   final bool proxied;
+  final bool tunReady;
   final bool synced;
   final bool live;
   final int resumes;
@@ -43,6 +45,7 @@ class RouteState {
     int? routeVersion,
     int? hostEpoch,
     bool? proxied,
+    bool? tunReady,
     bool? synced,
     bool? live,
     int? resumes,
@@ -53,6 +56,7 @@ class RouteState {
       routeVersion: routeVersion ?? this.routeVersion,
       hostEpoch: hostEpoch ?? this.hostEpoch,
       proxied: proxied ?? this.proxied,
+      tunReady: tunReady ?? this.tunReady,
       synced: synced ?? this.synced,
       live: live ?? this.live,
       resumes: resumes ?? this.resumes,
@@ -78,6 +82,7 @@ class RouteState {
       other.routeVersion == routeVersion &&
       other.hostEpoch == hostEpoch &&
       other.proxied == proxied &&
+      other.tunReady == tunReady &&
       other.synced == synced &&
       other.live == live &&
       other.resumes == resumes &&
@@ -89,6 +94,7 @@ class RouteState {
     routeVersion,
     hostEpoch,
     proxied,
+    tunReady,
     synced,
     live,
     resumes,
@@ -218,6 +224,7 @@ class RouteTracker extends _$RouteTracker {
       coreEpoch: snapshot.coreEpoch,
       routeVersion: snapshot.routeVersion,
       proxied: ref.read(safeModeProvider) ? null : snapshot.running,
+      tunReady: !ref.read(safeModeProvider) && snapshot.tunReady,
       hostEpoch: state.synced ? state.hostEpoch : state.hostEpoch + 1,
       synced: true,
       live: true,
@@ -336,7 +343,7 @@ class RouteTracker extends _$RouteTracker {
     _cancelRetry();
     _generation++;
     if (state.synced || state.live) {
-      state = state.copyWith(synced: false, live: false);
+      state = state.copyWith(synced: false, live: false, tunReady: false);
     }
   }
 }

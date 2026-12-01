@@ -1252,5 +1252,15 @@
   "hwidDeviceLimitReached": "サブスクリプションのデバイス数の上限に達しました。マイページから使用していないデバイスを削除するか、サポートにお問い合わせください。",
   "hwidNotAccepted": "サブスクリプションサーバーがデバイスの HWID を受け付けませんでした。サブスクリプションリンクを確認するか、サポートにお問い合わせください。",
   "subscriptionRedirectError": "サブスクリプションのリダイレクト先に安全にアクセスできませんでした。転送先の最終的な HTTPS サブスクリプションリンクを使用してください。",
-  "subscriptionRequiresHttps": "デバイス ID を保護するため、HTTPS のサブスクリプションリンクを使用してください。"
+  "subscriptionRequiresHttps": "デバイス ID を保護するため、HTTPS のサブスクリプションリンクを使用してください。",
+  "connectionProtection": "VPN 障害時にインターネットを遮断",
+  "connectionProtectionDescription": "VPN と TUN を有効にしたまま、この機能をオフにできます。「切断」で通常の接続に戻ります。",
+  "protectionRequiresTun": "先に TUN を有効にしてください。無効の場合、切断時の保護は動作しません。",
+  "protectionRequiresHelper": "切断時の保護には Kitsura システムサービスが必要です。管理者権限でアプリを再インストールしてください。",
+  "protectionUnavailable": "接続保護を利用できないため、接続を開始しませんでした。",
+  "protectionBlocked": "VPN を利用できないため、インターネット接続を遮断しています。再接続するか、遮断を解除してください。",
+  "unblockInternet": "インターネット接続の遮断を解除",
+  "directConnection": "VPN なし",
+  "directConnectionDescription": "直接接続です。ウェブサイトに通常の IP アドレスが公開されます。",
+  "tunModeDesc": "システムプロキシを使わないアプリも含め、端末の接続を Kitsura 経由にします。"
 }

@@ -9,6 +9,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/connection_protection.dart';
 import 'package:fl_clash/providers/core.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/providers/route_state.dart';
@@ -97,6 +98,10 @@ Future<ProviderContainer> _pumpCoreManager(
 }) async {
   final container = ProviderContainer(
     overrides: [
+      patchClashConfigProvider.overrideWithBuild(
+        (_, _) => const PatchClashConfig(tun: Tun(enable: false)),
+      ),
+      connectionProtectionEnabledProvider.overrideWithValue(false),
       coreHandlerProvider.overrideWithValue(
         CoreController.scoped(coreInterface),
       ),
@@ -174,6 +179,10 @@ void main() {
     when(() => coreInterface.stopLog()).thenAnswer((_) async {});
     final container = ProviderContainer(
       overrides: [
+        patchClashConfigProvider.overrideWithBuild(
+          (_, _) => const PatchClashConfig(tun: Tun(enable: false)),
+        ),
+        connectionProtectionEnabledProvider.overrideWithValue(false),
         coreHandlerProvider.overrideWithValue(
           CoreController.scoped(coreInterface),
         ),

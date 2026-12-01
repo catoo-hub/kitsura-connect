@@ -38,6 +38,13 @@ final _toggleCases = <_ToggleCase>[
     'TUN',
     const TUNItem(),
     (c) => c.read(patchClashConfigProvider).tun.enable,
+    initial: true,
+  ),
+  _ToggleCase(
+    'connection protection',
+    const ConnectionProtectionItem(),
+    (c) => c.read(networkSettingProvider).connectionProtection,
+    initial: true,
   ),
   _ToggleCase(
     'allow bypass',
@@ -119,6 +126,32 @@ void main() {
         expect(testCase.read(container), testCase.initial);
       });
     }
+  });
+
+  testWidgets('protection explains why it cannot apply without TUN', (
+    tester,
+  ) async {
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith.tun(enable: false));
+    await pumpItem(tester, const ConnectionProtectionItem());
+
+    expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
+    expect(
+      find.text(currentAppLocalizations.protectionRequiresTun),
+      findsOneWidget,
+    );
+    expect(container.read(networkSettingProvider).connectionProtection, isTrue);
+
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((state) => state.copyWith.tun(enable: true));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNotNull);
+    expect(
+      find.text(currentAppLocalizations.connectionProtectionDescription),
+      findsOneWidget,
+    );
   });
 
   group('option pickers', () {

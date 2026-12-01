@@ -17,6 +17,148 @@ const _coreSha256 =
     '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
 void main() {
+  group('connection guard', () {
+    test('passes the session and revision on each compare-and-set', () async {
+      final requests = <RequestOptions>[];
+      final client = _guardClient(
+        _ResponseAdapter((options) {
+          requests.add(options);
+          return _jsonResponse({
+            'armed': true,
+            'interfaceReady': options.path.endsWith('/refresh'),
+            'revision': 8,
+            'sessionId': _sessionId,
+          });
+        }),
+      );
+      final armed = await client.updateGuard(
+        'arm',
+        sessionId: _sessionId,
+        expectedRevision: 7,
+      );
+      final ready = await client.updateGuard(
+        'refresh',
+        sessionId: _sessionId,
+        expectedRevision: 8,
+      );
+      expect(armed.armed, isTrue);
+      expect(armed.interfaceReady, isFalse);
+      expect(ready.interfaceReady, isTrue);
+      expect(requests.map((request) => request.method), ['POST', 'POST']);
+      expect(requests.map((request) => request.path), [
+        endsWith('/guard/arm'),
+        endsWith('/guard/refresh'),
+      ]);
+      expect(requests.map((request) => request.data), [
+        {'sessionId': _sessionId, 'expectedRevision': 7},
+        {'sessionId': _sessionId, 'expectedRevision': 8},
+      ]);
+    });
+
+    test('rejects malformed or contradictory guard states', () async {
+      const valid = {
+        'armed': false,
+        'interfaceReady': false,
+        'revision': 0,
+        'sessionId': null,
+      };
+      final invalid = <Map<String, Object?>>[
+        {...valid, 'armed': 'false'},
+        {...valid, 'interfaceReady': null},
+        {...valid, 'revision': -1},
+        {...valid, 'revision': 1.5},
+        {...valid, 'revision': '1'},
+        {...valid, 'armed': true},
+        {...valid, 'interfaceReady': true},
+        {...valid, 'sessionId': _sessionId},
+        {...valid, 'armed': true, 'sessionId': 'not-a-session'},
+        {...valid, 'armed': true, 'sessionId': 42},
+      ];
+      for (final state in invalid) {
+        final client = _guardClient(
+          _ResponseAdapter((_) => _jsonResponse(state)),
+        );
+        await expectLater(
+          client.guardStatus(),
+          throwsA(
+            isA<HelperException>().having(
+              (error) => error.code,
+              'code',
+              'invalidResponse',
+            ),
+          ),
+        );
+      }
+    });
+
+    test(
+      'preserves a revision conflict for the guard owner to retry',
+      () async {
+        final client = _guardClient(
+          _ResponseAdapter(
+            (_) => _jsonResponse({
+              'code': 'guardRevisionMismatch',
+              'message': 'Guard revision changed',
+            }, statusCode: HttpStatus.conflict),
+          ),
+        );
+        await expectLater(
+          client.updateGuard('disarm', sessionId: null, expectedRevision: 0),
+          throwsA(
+            isA<HelperException>().having(
+              (error) => error.code,
+              'code',
+              'guardRevisionMismatch',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'rejects invalid requests before transport and allows empty disarm',
+      () async {
+        final adapter = _ResponseAdapter((options) {
+          expect(options.data, {'sessionId': null, 'expectedRevision': 0});
+          return _jsonResponse({
+            'armed': false,
+            'interfaceReady': false,
+            'revision': 0,
+            'sessionId': null,
+          });
+        });
+        final client = _guardClient(adapter);
+        for (final request in [
+          (action: 'enable', session: _sessionId, revision: 0),
+          (action: 'arm', session: null, revision: 0),
+          (action: 'refresh', session: _sessionId, revision: -1),
+        ]) {
+          await expectLater(
+            client.updateGuard(
+              request.action,
+              sessionId: request.session,
+              expectedRevision: request.revision,
+            ),
+            throwsArgumentError,
+          );
+        }
+        await expectLater(
+          client.updateGuard('arm', sessionId: 'invalid', expectedRevision: 0),
+          throwsA(isA<HelperException>()),
+        );
+        expect(adapter.requestCount, 0);
+        expect(
+          (await client.updateGuard(
+            'disarm',
+            sessionId: null,
+            expectedRevision: 0,
+          )).armed,
+          isFalse,
+        );
+      },
+    );
+  });
+
   test('reads the port from the key the Windows service publishes it in', () {
     final peer = File('services/helper/src/service/peer.rs').readAsStringSync();
 
@@ -721,10 +863,16 @@ HelperClient _client(
   final dio = Dio()..httpClientAdapter = adapter;
   return HelperClient(
     dio: dio,
+    baseUrl: 'http://helper.invalid',
     expectedHelperPath: expectedHelperPath ?? () => r'C:\Helper.exe',
     readCoreSha256: readCoreSha256 ?? () async => _coreSha256,
   );
 }
+
+HelperClient _guardClient(_ResponseAdapter adapter) => HelperClient(
+  dio: Dio()..httpClientAdapter = adapter,
+  baseUrl: 'http://helper.invalid',
+);
 
 ResponseBody _jsonResponse(Map<String, Object?> body, {int statusCode = 200}) {
   return ResponseBody.fromString(
