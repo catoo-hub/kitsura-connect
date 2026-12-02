@@ -228,7 +228,7 @@ final class TrayStateProvider
   }
 }
 
-String _$trayStateHash() => r'ef6bfab35c75f25631e7593dcc55c95362f436d1';
+String _$trayStateHash() => r'd4fe17e62e479ff316ab5deb11475b4ea533d0bb';
 
 /// Measured delays of the proxies the tray lists, by group and then proxy
 /// name. Resolved like a proxy card, so a nested group shows its selection.
@@ -1937,7 +1937,7 @@ final class CurrentGroupsStateProvider
 }
 
 String _$currentGroupsStateHash() =>
-    r'76debf1a32eabca9276585997fbdd9030d240b53';
+    r'd4ea3c3271a77d8bd791f94c697cc94a41fff38f';
 
 @ProviderFor(proxyState)
 final proxyStateProvider = ProxyStateProvider._();
@@ -2073,7 +2073,7 @@ final class VisibleGroupsStateProvider
 }
 
 String _$visibleGroupsStateHash() =>
-    r'b9f560285e114ebb98625daeb3fe418926e2e9c2';
+    r'1d20d5e630588bb372521d23e89b37ab26923aa1';
 
 /// Searches before hiding, so a group whose matches all timed out keeps them,
 /// and with them its delay test, instead of dropping out of the results.
@@ -2091,7 +2091,7 @@ final class FilterGroupsStateProvider
   /// and with them its delay test, instead of dropping out of the results.
   FilterGroupsStateProvider._({
     required FilterGroupsStateFamily super.from,
-    required String super.argument,
+    required (String, String?) super.argument,
   }) : super(
          retry: null,
          name: r'filterGroupsStateProvider',
@@ -2107,7 +2107,7 @@ final class FilterGroupsStateProvider
   String toString() {
     return r'filterGroupsStateProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -2117,8 +2117,8 @@ final class FilterGroupsStateProvider
 
   @override
   GroupsState create(Ref ref) {
-    final argument = this.argument as String;
-    return filterGroupsState(ref, argument);
+    final argument = this.argument as (String, String?);
+    return filterGroupsState(ref, argument.$1, argument.$2);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -2140,13 +2140,13 @@ final class FilterGroupsStateProvider
   }
 }
 
-String _$filterGroupsStateHash() => r'd27c043b7647ce7f6182f2e5d4a880d987d2d5af';
+String _$filterGroupsStateHash() => r'0a9214ef2f013746295ceea85a02778bf7cc062c';
 
 /// Searches before hiding, so a group whose matches all timed out keeps them,
 /// and with them its delay test, instead of dropping out of the results.
 
 final class FilterGroupsStateFamily extends $Family
-    with $FunctionalFamilyOverride<GroupsState, String> {
+    with $FunctionalFamilyOverride<GroupsState, (String, String?)> {
   FilterGroupsStateFamily._()
     : super(
         retry: null,
@@ -2159,8 +2159,8 @@ final class FilterGroupsStateFamily extends $Family
   /// Searches before hiding, so a group whose matches all timed out keeps them,
   /// and with them its delay test, instead of dropping out of the results.
 
-  FilterGroupsStateProvider call(String query) =>
-      FilterGroupsStateProvider._(argument: query, from: this);
+  FilterGroupsStateProvider call(String query, [String? groupName]) =>
+      FilterGroupsStateProvider._(argument: (query, groupName), from: this);
 
   @override
   String toString() => r'filterGroupsStateProvider';
@@ -2675,7 +2675,7 @@ final class SelectedMapProvider
   }
 }
 
-String _$selectedMapHash() => r'50558c3455c21b9782b604625d34574458b161b3';
+String _$selectedMapHash() => r'e2d0a6050d8e3fa35787df71bca6b13ced64edeb';
 
 @ProviderFor(unfoldSet)
 final unfoldSetProvider = UnfoldSetProvider._();

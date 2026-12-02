@@ -82,7 +82,6 @@ class SetupAction extends _$SetupAction {
     selectedMap: ref.read(selectedMapProvider),
     options: ref.read(coreOptionsProvider),
     protectConnection: ref.read(connectionProtectionEnabledProvider),
-    allowDirect: ref.read(networkSettingProvider).directLocation,
   );
 
   // The selection reaches the Core through changeProxy, not through an apply.
@@ -536,22 +535,6 @@ class SetupAction extends _$SetupAction {
   }
 
   void changeMode(Mode mode) {
-    if (ref.read(connectionProtectionEnabledProvider)) {
-      if (mode == Mode.direct) {
-        ref
-            .read(proxiesActionProvider.notifier)
-            .changeProxyDebounce('GLOBAL', 'DIRECT');
-      } else if (mode == Mode.global) {
-        final group = ref.read(groupsProvider).getGroup('GLOBAL');
-        final target = group?.all.firstOrNull?.name;
-        if (target != null && target != 'DIRECT') {
-          ref
-              .read(proxiesActionProvider.notifier)
-              .changeProxyDebounce('GLOBAL', target);
-        }
-      }
-      return;
-    }
     ref
         .read(patchClashConfigProvider.notifier)
         .update((state) => state.copyWith(mode: mode));
@@ -864,9 +847,6 @@ class SetupAction extends _$SetupAction {
         ref.read(authorizedTunEnableProvider) ==
         TunAuthorizationState.authorized;
     return patchConfig.copyWith(
-      mode: ref.read(connectionProtectionEnabledProvider)
-          ? Mode.global
-          : patchConfig.mode,
       tun: patchConfig.tun.copyWith(
         enable: patchConfig.tun.enable && authorized,
       ),

@@ -122,7 +122,6 @@ type SetupParams struct {
 	SelectedMap       map[string]string `json:"selected-map"`
 	Options           CoreOptions       `json:"options"`
 	ProtectConnection bool              `json:"protect-connection"`
-	AllowDirect       bool              `json:"allow-direct"`
 }
 
 type CoreOptions struct {

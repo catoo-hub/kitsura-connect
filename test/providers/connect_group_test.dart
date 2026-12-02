@@ -10,6 +10,7 @@ const _groups = [
   Group(name: 'Streaming', type: GroupType.Selector, hidden: false),
   Group(name: 'Main', type: GroupType.Selector, hidden: false),
   Group(name: 'Smart', type: GroupType.URLTest, hidden: false),
+  Group(name: 'Internal', type: GroupType.Selector, hidden: true),
   Group(name: 'GLOBAL', type: GroupType.Selector, hidden: true),
 ];
 
@@ -67,11 +68,37 @@ void main() {
     expect(container.read(connectGroupProvider)?.name, 'GLOBAL');
   });
 
-  test('protection always shows its GLOBAL selector', () {
+  test('protection preserves the configured mode and MATCH group', () async {
     for (final mode in Mode.values) {
       final container = containerFor(mode: mode, protected: true);
-      expect(container.read(connectGroupProvider)?.name, 'GLOBAL');
+      await container.read(activeRulesProvider.future);
+      expect(container.read(connectGroupProvider)?.name, switch (mode) {
+        Mode.rule => 'Main',
+        Mode.global => 'GLOBAL',
+        Mode.direct => null,
+      });
     }
+  });
+
+  test('a hidden MATCH group still owns the main location picker', () async {
+    final container = containerFor(target: 'Internal', protected: true);
+    await container.read(activeRulesProvider.future);
+    expect(container.read(connectGroupProvider)?.name, 'Internal');
+    expect(
+      container
+          .read(visibleGroupsStateProvider)
+          .value
+          .map((group) => group.name),
+      isNot(contains('Internal')),
+    );
+    expect(
+      container
+          .read(filterGroupsStateProvider('', 'Internal'))
+          .value
+          .single
+          .name,
+      'Internal',
+    );
   });
 
   test(

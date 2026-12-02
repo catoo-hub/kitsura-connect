@@ -1,6 +1,5 @@
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/connection_protection.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:rust_api/tray.dart';
@@ -172,10 +171,7 @@ class AppTray implements TrayPort {
         ),
       ],
       const TrayMenuSeparator(),
-      for (final mode
-          in read(connectionProtectionEnabledProvider)
-              ? const <Mode>[]
-              : Mode.values)
+      for (final mode in Mode.values)
         TrayMenuCheckbox(
           label: mode.label,
           checked: mode == trayState.mode,

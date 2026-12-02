@@ -106,7 +106,7 @@ class _ConnectViewState extends ConsumerState<ConnectView> {
     final ready =
         ref.watch(connectReadyProvider(platform)).asData?.value ?? false;
     final profile = ref.watch(currentProfileProvider);
-    final groups = ref.watch(currentGroupsStateProvider).value;
+    final groups = ref.watch(groupsProvider);
     final group = ref.watch(connectGroupProvider);
     final selected = group == null
         ? null
@@ -125,26 +125,20 @@ class _ConnectViewState extends ConsumerState<ConnectView> {
         return null;
       }),
     );
-    final protected = ref.watch(connectionProtectionEnabledProvider);
     final mode = ref.watch(
       patchClashConfigProvider.select((state) => state.mode),
     );
-    final explicitDirect =
-        resolved == directOutbound || !protected && mode == Mode.direct;
     final direct =
-        explicitDirect ||
+        resolved == directOutbound ||
+        mode == Mode.direct ||
         selectedType == 'direct' ||
         selectedType == 'compatible';
-    final allowDirect = ref.watch(
-      networkSettingProvider.select((state) => state.directLocation),
-    );
     final guard = ref.watch(connectionGuardProvider);
     final blocked = guard.armed && !ready;
-    final selectedTarget = explicitDirect
-        ? allowDirect
-              ? directOutbound
-              : null
-        : selectedType != null && !_unprotectedProxyTypes.contains(selectedType)
+    final selectedTarget =
+        !direct &&
+            selectedType != null &&
+            !_unprotectedProxyTypes.contains(selectedType)
         ? resolved
         : null;
     final ipTarget =

@@ -2,9 +2,9 @@ part of '../state.dart';
 
 @riverpod
 GroupsState currentGroupsState(Ref ref) {
-  final mode = ref.watch(connectionProtectionEnabledProvider)
-      ? Mode.global
-      : ref.watch(patchClashConfigProvider.select((state) => state.mode));
+  final mode = ref.watch(
+    patchClashConfigProvider.select((state) => state.mode),
+  );
   final groups = ref.watch(groupsProvider);
   final shown = switch (mode) {
     Mode.direct => const <Group>[],
@@ -74,7 +74,18 @@ DelayMap delaysAtLastTestBatch(Ref ref) {
 
 @riverpod
 GroupsState visibleGroupsState(Ref ref) {
-  return _hideTimeoutProxies(ref, ref.watch(currentGroupsStateProvider));
+  return _hideTimeoutProxies(ref, _pageGroups(ref));
+}
+
+GroupsState _pageGroups(Ref ref, [String? groupName]) {
+  if (groupName != null) {
+    final group = ref.watch(groupsProvider).getGroup(groupName);
+    return GroupsState(value: [if (group != null) _withoutSelection(group)]);
+  }
+  final groups = ref.watch(currentGroupsStateProvider);
+  return groups.copyWith(
+    value: groups.value.where((group) => group.hidden != true).toList(),
+  );
 }
 
 GroupsState _hideTimeoutProxies(Ref ref, GroupsState groups) {
@@ -98,12 +109,14 @@ GroupsState _hideTimeoutProxies(Ref ref, GroupsState groups) {
 /// Searches before hiding, so a group whose matches all timed out keeps them,
 /// and with them its delay test, instead of dropping out of the results.
 @riverpod
-GroupsState filterGroupsState(Ref ref, String query) {
+GroupsState filterGroupsState(Ref ref, String query, [String? groupName]) {
   final searchQuery = SearchQuery(query);
   if (searchQuery.isEmpty) {
-    return ref.watch(visibleGroupsStateProvider);
+    return groupName == null
+        ? ref.watch(visibleGroupsStateProvider)
+        : _hideTimeoutProxies(ref, _pageGroups(ref, groupName));
   }
-  final currentGroups = ref.watch(currentGroupsStateProvider);
+  final currentGroups = _pageGroups(ref, groupName);
   final matches = <Proxy, bool>{};
   final groups = currentGroups.value
       .map((group) {
@@ -218,17 +231,9 @@ DelayTestPhase? delayTestPhase(
 
 @riverpod
 Map<String, String> selectedMap(Ref ref) {
-  final selectedMap = ref.watch(
+  return ref.watch(
     currentProfileProvider.select((state) => state?.selectedMap ?? {}),
   );
-  if (ref.watch(connectionProtectionEnabledProvider) &&
-      !ref.watch(
-        networkSettingProvider.select((state) => state.directLocation),
-      ) &&
-      selectedMap['GLOBAL'] == 'DIRECT') {
-    return Map.of(selectedMap)..remove('GLOBAL');
-  }
-  return selectedMap;
 }
 
 @riverpod

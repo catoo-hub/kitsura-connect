@@ -13,7 +13,6 @@ abstract class SetupParams with _$SetupParams {
     @JsonKey(name: 'selected-map') required Map<String, String> selectedMap,
     required CoreOptions options,
     @JsonKey(name: 'protect-connection') @Default(false) bool protectConnection,
-    @JsonKey(name: 'allow-direct') @Default(false) bool allowDirect,
   }) = _SetupParams;
 
   factory SetupParams.fromJson(Map<String, dynamic> json) =>

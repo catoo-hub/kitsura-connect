@@ -461,7 +461,7 @@ class ProfilesAction extends _$ProfilesAction {
     final label = proxies.length == 1
         ? first
         : appLocalizations.proxiesProfileLabel(first, proxies.length);
-    final config = await encodeYamlTask(buildSmartProfile(proxies));
+    final config = await encodeYamlTask(buildShareProfile(proxies));
     return profile
         .copyWith(label: profile.label.takeFirstValid([label]))
         .saveFile(

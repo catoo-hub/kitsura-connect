@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SetupParams {
 
-@JsonKey(includeIfNull: false) SetupBase? get base;@JsonKey(name: 'selected-map') Map<String, String> get selectedMap; CoreOptions get options;@JsonKey(name: 'protect-connection') bool get protectConnection;@JsonKey(name: 'allow-direct') bool get allowDirect;
+@JsonKey(includeIfNull: false) SetupBase? get base;@JsonKey(name: 'selected-map') Map<String, String> get selectedMap; CoreOptions get options;@JsonKey(name: 'protect-connection') bool get protectConnection;
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $SetupParamsCopyWith<SetupParams> get copyWith => _$SetupParamsCopyWithImpl<Setu
 @override
 bool operator ==(Object other) {
   final _this = this as SetupParams;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupParams&&(identical(other.base, _this.base) || other.base == _this.base)&&const DeepCollectionEquality().equals(other.selectedMap, _this.selectedMap)&&(identical(other.options, _this.options) || other.options == _this.options)&&(identical(other.protectConnection, _this.protectConnection) || other.protectConnection == _this.protectConnection)&&(identical(other.allowDirect, _this.allowDirect) || other.allowDirect == _this.allowDirect));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SetupParams&&(identical(other.base, _this.base) || other.base == _this.base)&&const DeepCollectionEquality().equals(other.selectedMap, _this.selectedMap)&&(identical(other.options, _this.options) || other.options == _this.options)&&(identical(other.protectConnection, _this.protectConnection) || other.protectConnection == _this.protectConnection));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SetupParams;
-  return Object.hash(runtimeType,_this.base,const DeepCollectionEquality().hash(_this.selectedMap),_this.options,_this.protectConnection,_this.allowDirect);
+  return Object.hash(runtimeType,_this.base,const DeepCollectionEquality().hash(_this.selectedMap),_this.options,_this.protectConnection);
 }
 
 @override
 String toString() {
   final _this = this as SetupParams;
-  return 'SetupParams(base: ${_this.base}, selectedMap: ${_this.selectedMap}, options: ${_this.options}, protectConnection: ${_this.protectConnection}, allowDirect: ${_this.allowDirect})';
+  return 'SetupParams(base: ${_this.base}, selectedMap: ${_this.selectedMap}, options: ${_this.options}, protectConnection: ${_this.protectConnection})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $SetupParamsCopyWith<$Res>  {
   factory $SetupParamsCopyWith(SetupParams value, $Res Function(SetupParams) _then) = _$SetupParamsCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeIfNull: false) SetupBase? base,@JsonKey(name: 'selected-map') Map<String, String> selectedMap, CoreOptions options,@JsonKey(name: 'protect-connection') bool protectConnection,@JsonKey(name: 'allow-direct') bool allowDirect
+@JsonKey(includeIfNull: false) SetupBase? base,@JsonKey(name: 'selected-map') Map<String, String> selectedMap, CoreOptions options,@JsonKey(name: 'protect-connection') bool protectConnection
 });
 
 
@@ -71,13 +71,12 @@ class _$SetupParamsCopyWithImpl<$Res>
 
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? base = freezed,Object? selectedMap = null,Object? options = null,Object? protectConnection = null,Object? allowDirect = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? base = freezed,Object? selectedMap = null,Object? options = null,Object? protectConnection = null,}) {
   return _then(SetupParams(
 base: freezed == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as SetupBase?,selectedMap: null == selectedMap ? _self.selectedMap : selectedMap // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as CoreOptions,protectConnection: null == protectConnection ? _self.protectConnection : protectConnection // ignore: cast_nullable_to_non_nullable
-as bool,allowDirect: null == allowDirect ? _self.allowDirect : allowDirect // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -184,10 +183,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(name: 'protect-connection')  bool protectConnection, @JsonKey(name: 'allow-direct')  bool allowDirect)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(name: 'protect-connection')  bool protectConnection)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SetupParams() when $default != null:
-return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnection,_that.allowDirect);case _:
+return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnection);case _:
   return orElse();
 
 }
@@ -205,10 +204,10 @@ return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnecti
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(name: 'protect-connection')  bool protectConnection, @JsonKey(name: 'allow-direct')  bool allowDirect)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(name: 'protect-connection')  bool protectConnection)  $default,) {final _that = this;
 switch (_that) {
 case _SetupParams():
-return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnection,_that.allowDirect);case _:
+return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnection);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -225,10 +224,10 @@ return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnecti
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(name: 'protect-connection')  bool protectConnection, @JsonKey(name: 'allow-direct')  bool allowDirect)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false)  SetupBase? base, @JsonKey(name: 'selected-map')  Map<String, String> selectedMap,  CoreOptions options, @JsonKey(name: 'protect-connection')  bool protectConnection)?  $default,) {final _that = this;
 switch (_that) {
 case _SetupParams() when $default != null:
-return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnection,_that.allowDirect);case _:
+return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnection);case _:
   return null;
 
 }
@@ -240,7 +239,7 @@ return $default(_that.base,_that.selectedMap,_that.options,_that.protectConnecti
 @JsonSerializable()
 
 class _SetupParams implements SetupParams {
-  const _SetupParams({@JsonKey(includeIfNull: false) this.base, @JsonKey(name: 'selected-map') required  Map<String, String> selectedMap, required this.options, @JsonKey(name: 'protect-connection') this.protectConnection = false, @JsonKey(name: 'allow-direct') this.allowDirect = false}): _selectedMap = selectedMap;
+  const _SetupParams({@JsonKey(includeIfNull: false) this.base, @JsonKey(name: 'selected-map') required  Map<String, String> selectedMap, required this.options, @JsonKey(name: 'protect-connection') this.protectConnection = false}): _selectedMap = selectedMap;
   factory _SetupParams.fromJson(Map<String, dynamic> json) => _$SetupParamsFromJson(json);
 
 @override@JsonKey(includeIfNull: false) final  SetupBase? base;
@@ -253,7 +252,6 @@ class _SetupParams implements SetupParams {
 
 @override final  CoreOptions options;
 @override@JsonKey(name: 'protect-connection') final  bool protectConnection;
-@override@JsonKey(name: 'allow-direct') final  bool allowDirect;
 
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
@@ -268,18 +266,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupParams&&(identical(other.base, base) || other.base == base)&&const DeepCollectionEquality().equals(other.selectedMap, _selectedMap)&&(identical(other.options, options) || other.options == options)&&(identical(other.protectConnection, protectConnection) || other.protectConnection == protectConnection)&&(identical(other.allowDirect, allowDirect) || other.allowDirect == allowDirect));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SetupParams&&(identical(other.base, base) || other.base == base)&&const DeepCollectionEquality().equals(other.selectedMap, _selectedMap)&&(identical(other.options, options) || other.options == options)&&(identical(other.protectConnection, protectConnection) || other.protectConnection == protectConnection));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,base,const DeepCollectionEquality().hash(_selectedMap),options,protectConnection,allowDirect);
+    return Object.hash(runtimeType,base,const DeepCollectionEquality().hash(_selectedMap),options,protectConnection);
 }
 
 @override
 String toString() {
-    return 'SetupParams(base: $base, selectedMap: $selectedMap, options: $options, protectConnection: $protectConnection, allowDirect: $allowDirect)';
+    return 'SetupParams(base: $base, selectedMap: $selectedMap, options: $options, protectConnection: $protectConnection)';
 }
 
 
@@ -290,7 +288,7 @@ abstract mixin class _$SetupParamsCopyWith<$Res> implements $SetupParamsCopyWith
   factory _$SetupParamsCopyWith(_SetupParams value, $Res Function(_SetupParams) _then) = __$SetupParamsCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeIfNull: false) SetupBase? base,@JsonKey(name: 'selected-map') Map<String, String> selectedMap, CoreOptions options,@JsonKey(name: 'protect-connection') bool protectConnection,@JsonKey(name: 'allow-direct') bool allowDirect
+@JsonKey(includeIfNull: false) SetupBase? base,@JsonKey(name: 'selected-map') Map<String, String> selectedMap, CoreOptions options,@JsonKey(name: 'protect-connection') bool protectConnection
 });
 
 
@@ -307,13 +305,12 @@ class __$SetupParamsCopyWithImpl<$Res>
 
 /// Create a copy of SetupParams
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? base = freezed,Object? selectedMap = null,Object? options = null,Object? protectConnection = null,Object? allowDirect = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? base = freezed,Object? selectedMap = null,Object? options = null,Object? protectConnection = null,}) {
   return _then(_SetupParams(
 base: freezed == base ? _self.base : base // ignore: cast_nullable_to_non_nullable
 as SetupBase?,selectedMap: null == selectedMap ? _self._selectedMap : selectedMap // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as CoreOptions,protectConnection: null == protectConnection ? _self.protectConnection : protectConnection // ignore: cast_nullable_to_non_nullable
-as bool,allowDirect: null == allowDirect ? _self.allowDirect : allowDirect // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

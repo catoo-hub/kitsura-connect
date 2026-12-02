@@ -60,7 +60,8 @@ rebuilds the profile YAML and hands it to Go's `applyConfig` through `setupConfi
 - Effective Windows connection protection (`NetworkProps.connectionProtection` with TUN enabled, outside safe mode).
   `SetupParams.protectConnection` applies the protected runtime profile and coordinates the Helper guard. Disabling
   it retires the TUN permit and stops listeners before changing the profile; only the latest setting can resume and
-  release the guard. Explicit `DIRECT` selection is recorded after a successful RPC in `NetworkProps.directLocation`.
+  release the guard. Protection preserves the profile's routing groups, rules, DNS and direct exceptions; only TUN
+  enablement, automatic routing and its Helper-verified device name are required by the guard.
 
 A change to anything else in `PatchClashConfig` therefore reaches it. Today that is the DNS, TUN and general overrides
 (`dns`, `dnsOverrideKeys`, `tunOverride`, `tunOverrideKeys`, `generalOverrideKeys`, `geodata-loader`), `hosts`, the

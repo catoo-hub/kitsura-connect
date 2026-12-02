@@ -202,13 +202,6 @@ class ProxiesAction extends _$ProxiesAction {
       );
       return;
     }
-    if (groupName == GroupName.GLOBAL.name) {
-      ref
-          .read(networkSettingProvider.notifier)
-          .update(
-            (state) => state.copyWith(directLocation: proxyName == 'DIRECT'),
-          );
-    }
     if (!result.changed) {
       return;
     }

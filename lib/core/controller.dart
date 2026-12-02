@@ -112,7 +112,7 @@ extension type CoreController._(CoreHandlerInterface _interface)
       return issue;
     }
     await file.safeWriteAsString(
-      await encodeYamlTask(buildSmartProfile(proxies)),
+      await encodeYamlTask(buildShareProfile(proxies)),
     );
     return _interface.validateConfig(path);
   }
@@ -224,7 +224,7 @@ extension type CoreController._(CoreHandlerInterface _interface)
 
 final coreController = CoreController();
 
-Map<String, dynamic> buildSmartProfile(List<Map<String, dynamic>> proxies) {
+Map<String, dynamic> buildShareProfile(List<Map<String, dynamic>> proxies) {
   final names = proxies.map((proxy) => proxy['name'] as String).toList();
   final usedNames = names.toSet();
   String groupName(String base) {
@@ -235,25 +235,11 @@ Map<String, dynamic> buildSmartProfile(List<Map<String, dynamic>> proxies) {
     return name;
   }
 
-  final smart = groupName('🧠Smart');
   final select = groupName('Kitsura');
   return {
     'proxies': proxies,
     'proxy-groups': [
-      {
-        'name': select,
-        'type': 'select',
-        'proxies': [smart, ...names],
-      },
-      {
-        'name': smart,
-        'type': 'url-test',
-        'proxies': names,
-        'url': defaultTestUrl,
-        'interval': 300,
-        'tolerance': 50,
-        'lazy': false,
-      },
+      {'name': select, 'type': 'select', 'proxies': names},
     ],
     'rules': ['MATCH,$select'],
   };

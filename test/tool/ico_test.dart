@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
@@ -49,5 +50,32 @@ void main() {
     expect(trayIcoSizes.last, 64);
     expect(icoSizes, containsAll(trayIcoSizes));
     expect(icoSizes.last, 256);
+  });
+
+  test('Windows tray states use the Kitsura app artwork at every size', () {
+    Map<int, List<int>> images(String path) {
+      final bytes = File(path).readAsBytesSync();
+      return {
+        for (var index = 0; index < _u16(bytes, 4); index++)
+          bytes[6 + index * 16] == 0 ? 256 : bytes[6 + index * 16]: bytes
+              .sublist(
+                _u32(bytes, 18 + index * 16),
+                _u32(bytes, 18 + index * 16) + _u32(bytes, 14 + index * 16),
+              ),
+      };
+    }
+
+    final app = images('windows/runner/resources/app_icon.ico');
+    for (final status in [1, 2, 3]) {
+      final tray = images('assets/images/tray/windows/status_$status.ico');
+      expect(tray.keys, trayIcoSizes);
+      for (final size in trayIcoSizes) {
+        expect(tray[size], app[size], reason: 'status $status at $size');
+      }
+    }
+    expect(
+      images('assets/images/tray/windows/status_4.ico')[16],
+      isNot(app[16]),
+    );
   });
 }

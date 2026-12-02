@@ -111,6 +111,92 @@ void main() {
     );
   });
 
+  for (final protected in [false, true]) {
+    test('proxy pages respect hidden groups with protection $protected', () {
+      const categories = [
+        '⛔ Недоступные сайты',
+        '▶️ YouTube',
+        '💬 Discord',
+        '➤ Telegram',
+        '🎮 Игры',
+        '🇷🇺 RU сайты',
+        '🌍 Остальные сайты',
+      ];
+      const hidden = [
+        'PROXY',
+        'Обычные серверы',
+        '🧠Smart',
+        'GLOBAL',
+        'Иностранный YouTube',
+        'YouTube без рекламы',
+      ];
+      final groups = [
+        for (final name in [...categories, ...hidden])
+          Group(
+            name: name,
+            type: GroupType.Selector,
+            hidden: hidden.contains(name),
+            icon: 'data:image/svg+xml;base64,PHN2Zy8+',
+            now: hidden.contains(name) ? 'Node' : '🧠Smart',
+            all: hidden.contains(name)
+                ? const [Proxy(name: 'Node', type: 'ss')]
+                : const [Proxy(name: '🧠Smart', type: 'Selector')],
+          ),
+      ];
+      container.updateOverrides([
+        profilesProvider.overrideWith(TestProfiles.new),
+        connectionProtectionEnabledProvider.overrideWithValue(protected),
+      ]);
+      container.read(groupsProvider.notifier).update((_) => groups);
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith(mode: Mode.global));
+
+      for (final query in ['', 'Smart']) {
+        final shown = container.read(filterGroupsStateProvider(query)).value;
+        expect(shown.map((group) => group.name), categories);
+        expect(shown.every((group) => group.icon == groups.first.icon), isTrue);
+        expect(shown.first.all.single.name, '🧠Smart');
+      }
+      expect(container.read(filterGroupsStateProvider('Node')).value, isEmpty);
+      expect(
+        container
+            .read(proxiesTabStateProvider)
+            .groups
+            .map((group) => group.name),
+        categories,
+      );
+      expect(
+        container.read(currentGroupsStateProvider).value.getGroup('GLOBAL'),
+        isNotNull,
+      );
+      expect(
+        container
+            .read(realSelectedProxyStateProvider(categories.first))
+            .proxyName,
+        'Node',
+      );
+      expect(container.read(groupsProvider), groups);
+      container
+          .read(patchClashConfigProvider.notifier)
+          .update((state) => state.copyWith(mode: Mode.rule));
+      expect(container.read(trayStateProvider).mode, Mode.rule);
+      expect(
+        container
+            .read(currentGroupsStateProvider)
+            .value
+            .map((group) => group.name),
+        categories,
+      );
+      final profile = Profile.normal().copyWith(
+        selectedMap: {'GLOBAL': 'DIRECT', categories.first: 'Node'},
+      );
+      container.read(profilesProvider.notifier).put(profile);
+      container.read(currentProfileIdProvider.notifier).value = profile.id;
+      expect(container.read(selectedMapProvider), profile.selectedMap);
+    });
+  }
+
   test('group derivation ignores a change of selection only', () {
     Group group(String now, String nestedNow) => Group(
       name: 'Visible',

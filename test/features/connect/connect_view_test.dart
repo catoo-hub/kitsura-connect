@@ -119,7 +119,7 @@ void main() {
         currentProfileIdProvider.overrideWithBuild((_, _) => 1),
         routeTrackerProvider.overrideWith(_StaticRoute.new),
         safeModeProvider.overrideWithValue(false),
-        connectionProtectionEnabledProvider.overrideWithValue(false),
+        connectionProtectionEnabledProvider.overrideWithValue(true),
         runTimeProvider.overrideWithBuild((_, _) => 1000),
         suspendProvider.overrideWithValue(false),
         coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
@@ -213,7 +213,7 @@ void main() {
   });
 
   testWidgets(
-    'native readiness gates the view and uses the actual MATCH group',
+    'native readiness with failure protection uses the actual configured MATCH group',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(520, 720));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -259,7 +259,7 @@ void main() {
   );
 
   testWidgets(
-    'DIRECT never looks protected and its IP requires explicit intent',
+    'DIRECT never looks protected or probes the real IP automatically',
     (tester) async {
       container
           .read(patchClashConfigProvider.notifier)
@@ -286,20 +286,13 @@ void main() {
       expect(probe.watched, isEmpty);
 
       container
-          .read(networkSettingProvider.notifier)
-          .update((state) => state.copyWith(directLocation: true));
-      await tester.pump();
-      expect(find.text('198.51.100.10'), findsOneWidget);
-      expect(probe.watched, [directOutbound]);
-
-      container
           .read(patchClashConfigProvider.notifier)
           .update((state) => state.copyWith(mode: Mode.rule));
       await tester.pump();
       await tester.pump();
       expect(find.text('203.0.113.42'), findsOneWidget);
       expect(find.text('198.51.100.10'), findsNothing);
-      expect(probe.watched, [directOutbound, 'Germany']);
+      expect(probe.watched, ['Germany']);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 5));
     },
@@ -367,9 +360,6 @@ void main() {
           all: [Proxy(name: 'Alias', type: type)],
         ),
       ];
-      container
-          .read(networkSettingProvider.notifier)
-          .update((state) => state.copyWith(directLocation: true));
       final native =
           container.read(setupActionProvider.notifier) as _WaitingSetup;
       native.started = DateTime.utc(2026, 1, 1);

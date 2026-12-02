@@ -166,7 +166,7 @@ void main() {
         expect(File(path).readAsStringSync(), 'proxies: []');
       });
 
-      test('share links default to Smart and keep manual selection', () async {
+      test('share links create only a manual server selector', () async {
         File(path).writeAsStringSync('vless://fixture');
         var validations = 0;
         when(
@@ -182,13 +182,9 @@ void main() {
         expect(await controller.validateProfile(path), isNull);
         final config = loadYaml(File(path).readAsStringSync()) as YamlMap;
         final groups = config['proxy-groups'] as YamlList;
+        expect(groups, hasLength(1));
         expect(groups[0]['type'], 'select');
-        expect(groups[0]['proxies'], ['🧠Smart', 'Germany', 'France']);
-        expect(groups[1]['name'], '🧠Smart');
-        expect(groups[1]['type'], 'url-test');
-        expect(groups[1]['proxies'], ['Germany', 'France']);
-        expect(groups[1]['lazy'], isFalse);
-        expect(groups[1]['interval'], 300);
+        expect(groups[0]['proxies'], ['Germany', 'France']);
         expect(config['rules'], ['MATCH,Kitsura']);
       });
 
@@ -211,9 +207,9 @@ void main() {
           expect(await controller.validateProfile(path), isNull);
           final config = loadYaml(File(path).readAsStringSync()) as YamlMap;
           final groups = config['proxy-groups'] as YamlList;
+          expect(groups, hasLength(1));
           expect(groups[0]['name'], 'Kitsura 2');
-          expect(groups[0]['proxies'][0], '🧠Smart 3');
-          expect(groups[1]['name'], '🧠Smart 3');
+          expect(groups[0]['proxies'], ['🧠Smart', '🧠Smart 2', 'Kitsura']);
           expect(config['rules'], ['MATCH,Kitsura 2']);
         },
       );

@@ -13,7 +13,6 @@ void main() {
       expect(Tun.fromJson({}).enable, isTrue);
       expect(Tun.fromJson({'enable': false}).enable, isFalse);
       expect(const NetworkProps().connectionProtection, isTrue);
-      expect(const NetworkProps().directLocation, isFalse);
       expect(
         NetworkProps.fromJson({
           'connectionProtection': false,
@@ -24,12 +23,9 @@ void main() {
         'selected-map': <String, String>{},
         'options': {'test-url': ''},
         'protect-connection': true,
-        'allow-direct': true,
       });
       expect(params.protectConnection, isTrue);
-      expect(params.allowDirect, isTrue);
       expect(params.toJson()['protect-connection'], isTrue);
-      expect(params.toJson()['allow-direct'], isTrue);
     },
   );
   group('SetupParams', () {

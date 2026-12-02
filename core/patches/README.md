@@ -20,13 +20,10 @@ checkout. It carries the 23 Alpha commits after their shared ancestor
 integration and Kitsura hooks, not an unmodified upstream core.
 
 `protected-connection.patch` lets the wrapper receive the original TUN creation
-error and reject direct application traffic before TCP or UDP sockets open.
-The routing and DNS policy remains in `core/protection.go`.
-`core/protected_direct.go` closes existing direct sockets on a location change
-and rejects an in-flight connection that completes after its permission expires.
-The upstream patch does not enable protection by itself. Bootstrap traffic with
-INNER metadata is exempt, and only an explicit Direct location permits direct
-application traffic.
+error. `core/protection.go` keeps the managed TUN enabled with automatic routing
+and the device name the Windows Helper verifies. The subscription retains its
+groups, rules, DNS settings and direct routes. Optional Windows WFP protection
+blocks traffic outside the Core and managed TUN when the VPN fails.
 
 TLS Fragment defaults off, affects new TCP connections, and splits the first TLS
 ClientHello write inside its SNI when parseable, otherwise into three parts. The

@@ -192,27 +192,12 @@ func handleChangeProxy(params *ChangeProxyParams) *ChangeProxyResult {
 		return &ChangeProxyResult{Message: err.Error()}
 	}
 	before := selector.Now()
-	protectedSelection := connectionProtected.Load() && params.GroupName == globalProxyName
-	wasDirectAllowed := protectedDirectAllowed.Load()
-	if protectedSelection {
-		protectedDirectAllowed.Store(false)
-		invalidateDirectConnections()
-	}
 	if params.ProxyName == "" {
 		selector.ForceSet(params.ProxyName)
 	} else if err := selector.Set(params.ProxyName); err != nil {
-		if protectedSelection {
-			protectedDirectAllowed.Store(wasDirectAllowed)
-		}
 		return &ChangeProxyResult{Message: err.Error()}
 	}
 	changed := selector.Now() != before
-	if protectedSelection {
-		if changed {
-			handleCloseConnections()
-		}
-		protectedDirectAllowed.Store(params.ProxyName == "DIRECT")
-	}
 	refreshRouteLocked(routeUnchanged)
 	return &ChangeProxyResult{Changed: changed}
 }

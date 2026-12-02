@@ -396,19 +396,16 @@ void main() {
       windows = AppTray.forPlatform(isMacOS: false, isWindows: true);
     });
 
-    test(
-      'protection leaves explicit Direct selection to the location picker',
-      () async {
-        container.updateOverrides([
-          connectionProtectionEnabledProvider.overrideWithValue(true),
-        ]);
-        await update(_trayState(), on: windows);
-        final labels = _items(showCall()).map((item) => item['label']);
-        for (final mode in Mode.values) {
-          expect(labels, isNot(contains(mode.label)));
-        }
-      },
-    );
+    test('protection preserves the configured outbound mode menu', () async {
+      container.updateOverrides([
+        connectionProtectionEnabledProvider.overrideWithValue(true),
+      ]);
+      await update(_trayState(), on: windows);
+      final labels = _items(showCall()).map((item) => item['label']);
+      for (final mode in Mode.values) {
+        expect(labels, contains(mode.label));
+      }
+    });
 
     test('gets a plain icon, no group submenus and no speed toggle', () async {
       await update(

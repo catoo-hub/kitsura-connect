@@ -97,9 +97,9 @@ void main() {
       ]);
       final config = loadYaml(await (await profile.file).readAsString()) as Map;
       final groups = config['proxy-groups'] as List;
-      expect(groups[0]['proxies'], ['🧠Smart', 'HK']);
-      expect(groups[1]['type'], 'url-test');
-      expect(groups[1]['proxies'], ['HK']);
+      expect(groups, hasLength(1));
+      expect(groups[0]['type'], 'select');
+      expect(groups[0]['proxies'], ['HK']);
       expect(config['rules'], ['MATCH,Kitsura']);
       verify(() => core.validateConfig(any())).called(1);
     });
@@ -196,14 +196,8 @@ void main() {
       );
       final config = loadYaml(await (await profile.file).readAsString()) as Map;
       final groups = config['proxy-groups'] as List;
-      expect(groups[0]['proxies'], [
-        '🧠Smart',
-        'HK',
-        'HK-01',
-        'ss.example.com',
-      ]);
-      expect(groups[1]['proxies'], ['HK', 'HK-01', 'ss.example.com']);
-      expect(groups[1]['lazy'], isFalse);
+      expect(groups, hasLength(1));
+      expect(groups[0]['proxies'], ['HK', 'HK-01', 'ss.example.com']);
       expect(config['rules'], ['MATCH,Kitsura']);
       verify(() => core.decodeShareLinks(links)).called(1);
     });

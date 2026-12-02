@@ -1,7 +1,7 @@
 name: fl_clash
 description: Kitsura Connect, a Mihomo VPN client based on FlClash.
 publish_to: 'none'
-version: 0.1.2+2026120203
+version: 0.1.3+2026120204
 environment:
   sdk: '>=3.10.0 <4.0.0'
   flutter: '>=3.50.0'

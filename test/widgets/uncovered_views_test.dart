@@ -256,6 +256,12 @@ void main() {
 
     expect(find.byType(AboutView), findsOneWidget);
     expect(find.text('Telegram'), findsOneWidget);
+    expect(find.text('t.me/kitsuravpn'), findsOneWidget);
+    expect(find.text('github.com/MetaCubeX/mihomo'), findsOneWidget);
+    expect(find.text('t.me/FlClash'), findsNothing);
+    expect(find.text('June2'), findsNothing);
+    expect(find.text('Arue'), findsNothing);
+    expect(find.text(currentAppLocalizations.otherContributors), findsNothing);
     if (!appUpdatesEnabled) {
       expect(find.text(currentAppLocalizations.checkUpdate), findsNothing);
       expect(find.byType(ConfigToggleItem), findsNothing);

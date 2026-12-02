@@ -48,11 +48,11 @@ void main() {
   }
 
   group('CommonAction.updateMode', () {
-    test('mode hotkey cannot bypass protection', () {
+    test('protection does not lock the mode hotkey', () {
       final container = buildContainer(protected: true);
       final before = container.read(patchClashConfigProvider).mode;
       container.read(commonActionProvider.notifier).updateMode();
-      expect(container.read(patchClashConfigProvider).mode, before);
+      expect(container.read(patchClashConfigProvider).mode, isNot(before));
     });
     test('advances through every mode and wraps back to the first', () {
       final container = buildContainer();

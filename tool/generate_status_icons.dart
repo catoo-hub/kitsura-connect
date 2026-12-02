@@ -31,6 +31,7 @@ Future<void> main() async {
   final tempDir = await Directory.systemTemp.createTemp('status_icons_');
   final renderer = _Renderer(rsvgConvert, tempDir);
   try {
+    final appIcon = await renderer.wrapRaster(File(appIconSource));
     for (final name in statusIconNames) {
       final source = File('$sourceDir/$name.svg');
       if (!source.existsSync()) {
@@ -41,7 +42,7 @@ Future<void> main() async {
       await _writeTrayVariants(renderer, source, name, pngOutputDir);
       await _writeIco(
         renderer,
-        source,
+        name == 'status_4' ? source : appIcon,
         File('$icoOutputDir/$name.ico'),
         sizes: trayIcoSizes,
       );
@@ -61,7 +62,6 @@ Future<void> main() async {
         macosOutputDir,
       );
     }
-    final appIcon = await renderer.wrapRaster(File(appIconSource));
     await _writeIco(renderer, appIcon, File(appIconOutput));
   } finally {
     if (tempDir.existsSync()) {

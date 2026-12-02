@@ -147,8 +147,9 @@ Localizations in `lib/l10n/` come from the ARB files in `arb/` through Flutter's
 flutter gen-l10n
 ```
 
-Tray and Windows app icons are generated, not hand-edited. `assets_source/images/icon/*.svg` is
-the source of truth; the script needs `rsvg-convert` (librsvg) on `PATH`:
+Tray and Windows app icons are generated, not hand-edited. `assets_source/images/icon/*.svg` supplies Unix/macOS
+and safe-mode icons; `assets/images/icon.png` supplies the Windows app and ordinary tray icons.
+The script needs `rsvg-convert` (librsvg) on `PATH`:
 
 ```bash
 dart run tool/generate_status_icons.dart
@@ -156,8 +157,8 @@ dart run tool/generate_status_icons.dart
 
 It writes the tray PNGs with Flutter `2.0x/`–`4.0x/` resolution variants to `assets/images/tray/unix/`,
 multi-size tray `.ico` files to `assets/images/tray/windows/`, and `windows/runner/resources/app_icon.ico`
-from `assets/images/icon.png`. `status_1`–`status_3` are the logo glyph alone and tell stopped, running and TUN
-apart only by color, so they carry no rings or shadow. macOS draws its menu bar icon as a template by default,
+from `assets/images/icon.png`. Windows `status_1`–`status_3` use the same Kitsura artwork; the tray menu shows
+connection state. Unix variants distinguish stopped, running and TUN by glyph color. macOS draws its menu bar icon as a template by default,
 where color is lost: `status_1` renders the bare logo from `assets_source/images/icon/glyph.svg` and `status_4`
 reuses `status_4.svg`, both recolored to black into `assets/images/tray/macos/`; the sources keep their colors.
 With the tray menu's monochrome icon turned off, macOS loads the color PNGs from `assets/images/tray/unix/`.

@@ -334,6 +334,26 @@ void main() {
       });
     });
 
+    test(
+      'a configured Direct alias does not rewrite network settings',
+      () async {
+        final container = buildContainer(profile: _selectedProfile('HK-00'));
+        final network = container.read(networkSettingProvider);
+        await actionOf(
+          container,
+        ).changeProxy(groupName: 'Proxy', proxyName: 'Без VPN');
+        expect(container.read(currentProfileProvider)?.selectedMap, {
+          'Proxy': 'Без VPN',
+        });
+        expect(container.read(networkSettingProvider), network);
+        verify(
+          () => core.changeProxy(
+            const ChangeProxyParams(groupName: 'Proxy', proxyName: 'Без VPN'),
+          ),
+        ).called(1);
+      },
+    );
+
     test('rolls the selection back when the switch fails', () async {
       when(() => core.changeProxy(any())).thenThrow(StateError('core down'));
       final container = buildContainer(profile: _selectedProfile('HK-00'));

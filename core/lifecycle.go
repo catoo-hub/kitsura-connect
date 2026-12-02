@@ -62,7 +62,6 @@ func handleStopListener() {
 	setRunning(false)
 	tunReady.Store(false)
 	if connectionProtected.Load() {
-		invalidateDirectConnections()
 		handleCloseConnections()
 	}
 	listener.StopListener()
@@ -102,7 +101,6 @@ func updateListeners(cfg *config.Config) error {
 		tunReady.Store(false)
 		if err := recreateTun(general.Tun, tunnel.Tunnel); err != nil {
 			setRunning(false)
-			invalidateDirectConnections()
 			handleCloseConnections()
 			listener.StopListener()
 			return &MethodError{Code: "tun_start_failed", Message: err.Error()}
@@ -119,12 +117,10 @@ func handleShutdown() {
 	configMu.Lock()
 	setRunning(false)
 	tunReady.Store(false)
-	invalidateDirectConnections()
 	listener.StopListener()
 	updater.StopGeoUpdater()
 	executor.Shutdown()
 	connectionProtected.Store(false)
-	protectedDirectAllowed.Store(false)
 	currentConfig = nil
 	isInit.Store(false)
 	configMu.Unlock()

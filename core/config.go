@@ -2,7 +2,6 @@ package core
 
 import (
 	"errors"
-	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -150,15 +149,11 @@ func applyConfig(params *SetupParams) error {
 	wasProtected := connectionProtected.Load()
 	if params.ProtectConnection {
 		connectionProtected.Store(true)
-		protectedDirectAllowed.Store(false)
-		invalidateDirectConnections()
 		handleCloseConnections()
 	}
 	cfg, err := loadSetupConfig(params)
 	if err != nil {
 		if params.ProtectConnection || wasProtected {
-			protectedDirectAllowed.Store(false)
-			invalidateDirectConnections()
 			handleCloseConnections()
 			setRunning(false)
 			tunReady.Store(false)
@@ -183,19 +178,10 @@ func applyConfig(params *SetupParams) error {
 	}
 
 	currentConfig = cfg
-	if wasProtected {
-		protectedDirectAllowed.Store(false)
-		invalidateDirectConnections()
-	}
 	hub.ApplyConfig(cfg)
 	connectionProtected.Store(params.ProtectConnection)
 	currentRuleTable.observe()
-	selected := maps.Clone(params.SelectedMap)
-	if params.ProtectConnection && !params.AllowDirect && selected[globalProxyName] == "DIRECT" {
-		delete(selected, globalProxyName)
-	}
-	patchSelectGroup(selected)
-	protectedDirectAllowed.Store(params.ProtectConnection && params.AllowDirect && selected[globalProxyName] == "DIRECT")
+	patchSelectGroup(params.SelectedMap)
 	listenerErr := updateListeners(cfg)
 	// After the listeners: a probe sent while the TUN is rebuilt carries the
 	// older epoch, and its failure goes with it.

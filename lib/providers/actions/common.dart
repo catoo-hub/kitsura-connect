@@ -43,7 +43,6 @@ class CommonAction extends _$CommonAction {
   }
 
   void updateMode() {
-    if (ref.read(connectionProtectionEnabledProvider)) return;
     ref.read(patchClashConfigProvider.notifier).update((state) {
       final index = Mode.values.indexWhere((item) => item == state.mode);
       if (index == -1) return state;

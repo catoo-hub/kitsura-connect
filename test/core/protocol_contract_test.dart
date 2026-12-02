@@ -326,7 +326,6 @@ void main() {
     expect(json.decode(json.encode(handler.calls[CoreMethod.configSetup])), {
       'selected-map': {'GLOBAL': 'DIRECT'},
       'protect-connection': false,
-      'allow-direct': false,
       'options': {
         'test-url': 'test',
         'skip-cert-verify': false,

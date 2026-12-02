@@ -97,9 +97,7 @@ TrayState trayState(Ref ref) {
   final hotKeys = _trayHotKeys(ref);
 
   return TrayState(
-    mode: ref.watch(connectionProtectionEnabledProvider)
-        ? Mode.global
-        : clashConfig.mode,
+    mode: clashConfig.mode,
     port: clashConfig.mixedPort,
     autoLaunch: appSetting.autoLaunch,
     systemProxy: systemProxy,

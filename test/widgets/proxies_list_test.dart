@@ -113,6 +113,44 @@ void main() {
     matching: find.byType(ListHeader),
   );
 
+  testWidgets('only subscription categories appear as top-level headers', (
+    tester,
+  ) async {
+    const categories = [
+      'Недоступные сайты',
+      'YouTube',
+      'Discord',
+      'Telegram',
+      'Игры',
+      'RU сайты',
+      'Остальные сайты',
+    ];
+    const hidden = [
+      'PROXY',
+      'Обычные серверы',
+      '🧠Smart',
+      'GLOBAL',
+      'Иностранный YouTube',
+      'YouTube без рекламы',
+    ];
+    await pumpList(
+      tester,
+      unfoldSet: {},
+      groups: [
+        for (final name in [...categories, ...hidden])
+          _group(name, 1).copyWith(hidden: hidden.contains(name)),
+      ],
+    );
+
+    for (final name in categories) {
+      expect(headerOf(name), findsOneWidget);
+    }
+    for (final name in hidden) {
+      expect(headerOf(name), findsNothing);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   Finder actionOf(String groupName, String tooltip) => find.descendant(
     of: headerOf(groupName),
     matching: find.byTooltip(tooltip),
